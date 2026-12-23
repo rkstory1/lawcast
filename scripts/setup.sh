@@ -82,9 +82,9 @@ new() {
   if [ "$2" = demo ]; then cp -R "$SRC" "$D/remotion/src"; cp "$SKILL"/templates/demo/{project.json,script.md} "$D/"
   else   # a clean video: the engine and a one-shot starter, none of the demo film
     mkdir -p "$D/remotion/src/film"
-    cp "$SRC"/{index.ts,Root.tsx,theme.json,timeline.json} "$D/remotion/src/"
+    cp "$SRC"/{index.ts,Root.tsx,conf.json,timeline.json} "$D/remotion/src/"
     cp -R "$SRC/engine" "$D/remotion/src/engine"
-    cp "$SRC/film/CastTest.tsx" "$SKILL"/templates/starter/film/*.tsx "$D/remotion/src/film/"
+    cp "$SRC/film/CastTest.tsx" "$SKILL"/templates/starter/film/Video.tsx "$D/remotion/src/film/"
   fi
   ln -s "$KIT/node_modules" "$D/remotion/node_modules"
   printf '#!/bin/sh\nexec "%s" "$@"\n' "$VENV/bin/python" > "$D/py"; chmod +x "$D/py" "$D"/*.sh
@@ -92,16 +92,14 @@ new() {
 import json, sys, os
 d, name, ch = sys.argv[1:4]
 p = json.load(open(f'{d}/project.json')); p['slug'] = name
-if os.path.exists(ch):
-    c = json.load(open(ch)); th = json.load(open(f'{d}/remotion/src/theme.json'))
-    for k in ('channel', 'highlight'):
-        if c.get(k): th[k] = c[k]
-    json.dump(th, open(f'{d}/remotion/src/theme.json', 'w'), indent=1)
+if os.path.exists(ch):   # what stays the same in every video of a channel
+    c = json.load(open(ch))
+    for k in ('handle', 'yellow', 'wpm'):
+        if c.get(k): p[k] = c[k]
     if c.get('voice'): p['voice'].update(c['voice'])
-    if c.get('wpm'): p['wpm'] = c['wpm']
 json.dump(p, open(f'{d}/project.json', 'w'), indent=1)
 PY
-  (cd "$D" && ./py grain.py >/dev/null)
+  (cd "$D" && ./py paint.py >/dev/null)
   [ "$2" = demo ] || (cd "$D" && ./py est-timeline.py >/dev/null)
   echo "$D"
 }
@@ -110,7 +108,7 @@ demo() {
   D=$(new "${1:-000-demo}" demo | tail -1)
   cd "$D"
   ./py est-timeline.py && ./py checkcues.py
-  cd remotion && node stills.mjs Short 0.5 out/demo $(seq 1 2 55) >/dev/null
+  cd remotion && node stills.mjs Short 0.5 out/demo $(seq 1 2 71) >/dev/null
   cd .. && bash sheet.sh remotion/out/demo
   echo "demo ready: $D (contact sheet in remotion/out/demo/sheet-01.jpg)"
 }

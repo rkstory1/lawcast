@@ -1,2 +1,44 @@
-{ "slug": "lawcast-demo", "title": "Conceal your *intentions*", "handle": "@yourchannel", "format": "short", "target_seconds": 72, "wpm": 160, "tail": 1.6,
- "voice": {"provider": "elevenlabs", "voice_id": "JBFqnCBsd6RMkjVDRZzb", "model": "eleven_v4"}, "music": "", "music_lufs": -23, "beds": [], "sfx": [] }
+{
+ "slug": "lawcast-demo",
+ "title": "Conceal your *intentions*",
+ "handle": "@yourchannel",
+ "format": "short",
+ "target_seconds": 72,
+ "wpm": 160,
+ "tail": 1.6,
+ "voice": {
+  "provider": "elevenlabs",
+  "voice_id": "JBFqnCBsd6RMkjVDRZzb",
+  "model": "eleven_v4"
+ },
+ "music": "",
+ "music_lufs": -23,
+ "beds": [
+  { "name": "tune", "db": -27 },
+  { "name": "street", "from": 0, "to": "8:at", "db": -34 },
+  { "name": "boil", "from": "7:she", "to": "7:who", "db": -36 },
+  { "name": "night", "from": "8:at", "to": "9:then", "db": -36 },
+  { "name": "street", "from": "9:then", "db": -33 },
+  { "name": "boil", "from": "13:a", "db": -34 }
+ ],
+ "sfx": [
+  { "name": "paper", "at": "1:wanted", "off": 0, "db": -24 },
+  { "name": "pencil", "at": "3:monday", "off": 0.1, "db": -20 },
+  { "name": "steps", "at": "6:so", "off": 0.1, "db": -26 },
+  { "name": "clink", "at": "7:she", "off": 0.4, "db": -25 },
+  { "name": "pour", "at": "7:how", "off": 0.1, "db": -28 },
+  { "name": "clink", "at": "7:when", "off": 0.2, "db": -26 },
+  { "name": "pencil", "at": "8:wrote", "off": 0, "db": -22 },
+  { "name": "coin", "at": "8:saved", "off": 0.75, "db": -19 },
+  { "name": "coin", "at": "8:saved", "off": 1.4, "db": -21 },
+  { "name": "bird", "at": "9:then", "off": 0.1, "db": -24 },
+  { "name": "steps", "at": "9:then", "off": 0.2, "db": -28 },
+  { "name": "shutter", "at": "9:shutter", "off": 0.0, "db": -15 },
+  { "name": "chime", "at": "9:sign", "off": 0.2, "db": -24 },
+  { "name": "paper", "at": "11:apron", "off": -0.3, "db": -22 },
+  { "name": "stamp", "at": "12:law", "off": 0, "db": -20 },
+  { "name": "whoosh", "at": "12:conceal", "off": -0.3, "db": -26 },
+  { "name": "lid", "at": "13:then", "off": 0, "db": -15 },
+  { "name": "rise", "at": "13:then", "off": -1.7, "db": -26 }
+ ]
+}

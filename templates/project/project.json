@@ -1,0 +1,18 @@
+{
+ "slug": "",
+ "title": "Your *title* here",
+ "handle": "@yourchannel",
+ "format": "short",
+ "target_seconds": 65,
+ "wpm": 160,
+ "tail": 1.6,
+ "voice": {
+  "provider": "elevenlabs",
+  "voice_id": "",
+  "model": "eleven_v4"
+ },
+ "music": "",
+ "music_lufs": -23,
+ "beds": [],
+ "sfx": []
+}

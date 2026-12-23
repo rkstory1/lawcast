@@ -2,7 +2,7 @@
 // The torso is a stack of ovals, so a shirt front, its buttons, pockets, checks and a shawl turn with the body
 // (body yaw 0 front, 90 profile, 180 back). Arms and legs bend by themselves toward the place a hand or foot is sent to.
 import React, { useId } from 'react';
-import { P, clamp, lerp, mix, noise } from './core';
+import { P, clamp, lerp, mix, noise, rnd } from './core';
 import { V, along, contour, curve, poly, rot, ruledPoly, smooth, stroke, tube } from './ink';
 import { Hand, HandKind } from './Hand';
 import { Head } from './Head';
@@ -33,7 +33,10 @@ export type PersonProps = {
 };
 export const Person: React.FC<PersonProps> = ({ look, pose, x = 0, y = 0, s = 1, frame = 0, light = -1, tone = (c) => c, handL = 'relax', handR = 'relax', holdL, holdR, flipL, flipR, legs = true, shadow = true, detail = 1, armsBehind, children }) => {
   const id = 'b' + useId().replace(/[^a-zA-Z0-9]/g, '');
-  const p: P = { ...REST, ...(pose || {}) }, seed = look.seed ?? 1, fem = look.sex === 'f', bd = look.build ?? 1, hs = look.height ?? 1;
+  // nobody stands frozen: a slow shift of weight, a small turn of the head, a glance now and then
+  const p: P = { ...REST, ...(pose || {}) }, s0 = look.seed ?? 1, idle = (n: number, k: number) => noise((frame / 30) * n, s0 * 1.7 + k), gl = Math.floor(frame / 34 + s0 * 0.37), glance = rnd(gl + s0 * 7) > 0.62 ? (rnd(gl * 3 + s0) - 0.5) * 0.8 : 0;
+  p.hipX += idle(0.5, 1) * 5; p.yaw += idle(0.6, 2) * 5; p.body += idle(0.4, 3) * 4; p.tilt += idle(0.7, 4) * 2.4; p.eyeX = clamp(p.eyeX + glance, -1, 1);
+  const seed = look.seed ?? 1, fem = look.sex === 'f', bd = look.build ?? 1, hs = look.height ?? 1;
   const lw = useInk() / (s * hs), ink = tone(INK);
   const t = frame / 30, breath = Math.sin(t * 1.7 + seed * 1.3), sw = noise(t * 0.45, seed) * 0.9;
   const lean = p.lean + sw * 0.5, HIP = -335 + p.hipY, hx0 = p.hipX;

@@ -3,7 +3,7 @@
 // Renders 30 s segments, each in a fresh browser, checks each for one-frame flashes with ../flicker.py, retries up to
 // TRIES times and keeps the cleanest try. Segments already done are skipped, so it can be re-run after a stop.
 // Segments are joined without re-encoding. Env: CONC (parallel frames, default 2: 4 ran out of memory on a 16 GB Mac),
-// TRIES (default 3), BROWSER=/path/to/chrome only if Remotion's own headless shell will not start, ONLY=<start frame>.
+// TRIES (default 3), BROWSER=/path/to/chrome only if Remotion's own headless shell will not start, ONLY=<start frame> renders that segment again; then RESUME=1 joins them.
 import { bundle } from '@remotion/bundler';
 import { renderMedia, selectComposition } from '@remotion/renderer';
 import { execFileSync } from 'child_process';
@@ -29,7 +29,7 @@ const only = process.env.ONLY ? +process.env.ONLY : null;
 for (const [s, e] of segs) {
   if (only !== null && s !== only) continue;
   const f = `${dir}/s${pad(s)}-${pad(e)}.mp4`, mark = f.replace('.mp4', '.flashes');
-  if (existsSync(f) && existsSync(mark)) continue;
+  if (only === null && existsSync(f) && existsSync(mark)) continue;
   let best = Infinity;
   for (let t = 0; t < +(process.env.TRIES || 3) && best > 0; t++) {
     const tmp = f.replace('.mp4', '.try.mp4');

@@ -47,8 +47,14 @@ export const G: Record<string, P> = {
   chin: { rhx: 26, rhy: -512 }, chest: { rhx: 10, rhy: -430 }, open: { lhx: -140, lhy: -400, rhx: 140, rhy: -400 }, shrug: { lhx: -140, lhy: -410, rhx: 140, rhy: -410, shrug: 1.4 },
   pointR: { rhx: 196, rhy: -455 }, pointL: { lhx: -196, lhy: -455 }, up: { rhx: 96, rhy: -640 }, head: { rhx: 62, rhy: -640 }, fold: { lhx: 34, lhy: -404, rhx: -34, rhy: -396 }, call: { lhx: -46, lhy: -548, rhx: 46, rhy: -548 },
 };
-/** hands that talk: small beats around a base position, in time with the speech */
-export const beats = (f: number, base: P, seed = 1, amp = 1): P => { const o: P = { ...base }, b = (q: number) => Math.pow(Math.max(0, Math.sin(f / 7.5 + seed * 2 + q)), 2); for (const [k, a, q] of [['lhx', 10, 0], ['lhy', -26, 0], ['rhx', 12, 1.4], ['rhy', -30, 1.4]] as [string, number, number][]) if (o[k] !== undefined) o[k] += (b(q) * a + noise(f / 24, seed + q) * 8) * amp; return o; };
+/** a body that talks: the hands beat in turn, the weight moves from foot to foot, the shoulders and the head follow */
+export const beats = (f: number, base: P, seed = 1, amp = 1): P => {
+  const o: P = { ...base }, b = (q: number) => Math.pow(Math.max(0, Math.sin(f / 6.4 + seed * 2 + q)), 1.6), L = b(0), R = b(2.4), add = (k: string, v: number) => { o[k] = (o[k] ?? 0) + v * amp; };
+  for (const [k, a, u] of [['lhx', -16, L], ['lhy', -54, L], ['rhx', 18, R], ['rhy', -58, R]] as [string, number, number][]) if (o[k] !== undefined) o[k] += (u * a + noise(f / 20, seed + a) * 10) * amp;
+  add('hipX', noise(f / 26, seed + 5) * 9); add('lean', (R - L) * 2.2 + noise(f / 18, seed + 6) * 1.8); add('body', noise(f / 22, seed + 7) * 9); add('yaw', noise(f / 16, seed + 8) * 9);
+  add('tilt', (L - R) * 3); add('headY', -(L + R) * 2.6); add('browUp', (L + R) * 3.2); add('pitch', R * 0.1);
+  return o;
+};
 export const nod = (f: number, a: number, n = 2, amp = 0.55): P => { const k = clamp((f - a) / (n * 11)); return { pitch: k <= 0 || k >= 1 ? 0 : Math.abs(Math.sin(k * Math.PI * n)) * amp }; };
 export const shake = (f: number, a: number, n = 2, amp = 13): number => { const k = clamp((f - a) / (n * 12)); return k <= 0 || k >= 1 ? 0 : Math.sin(k * Math.PI * 2 * n) * amp * (1 - k * 0.4); };
 export const blend = (a: P, b: P, t: number): P => { const o: P = { ...a }; for (const k of Object.keys(b)) o[k] = lerp(a[k] ?? b[k], b[k], t); return o; };

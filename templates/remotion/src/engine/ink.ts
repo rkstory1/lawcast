@@ -76,7 +76,7 @@ export function tube(joints: V[], radius: (t: number) => number, { k = 7, round 
   const T = len[len.length - 1] || 1, m = k * (joints.length - 1), C: V[] = [];
   for (let i = 0, j = 0; i <= m; i++) { const d = (T * i) / m; while (j < len.length - 2 && len[j + 1] < d) j++; const u = (d - len[j]) / (len[j + 1] - len[j] || 1); C.push([lerp(c[j][0], c[j + 1][0], u), lerp(c[j][1], c[j + 1][1], u)]); }
   const N = normals(C), r = C.map((_, i) => radius(i / m));
-  const side = (s: number) => C.map((p, i) => [p[0] + N[i][0] * r[i] * s, p[1] + N[i][1] * r[i] * s] as V).filter((q) => C.every((p, i) => Math.hypot(p[0] - q[0], p[1] - q[1]) > r[i] * 0.965 - 0.4));
+  const side = (s: number) => { const raw = C.map((p, i) => [p[0] + N[i][0] * r[i] * s, p[1] + N[i][1] * r[i] * s] as V), clean = raw.filter((q) => C.every((p, i) => Math.hypot(p[0] - q[0], p[1] - q[1]) > r[i] * 0.965 - 0.4)); return clean.length > 2 ? clean : raw; };   // a limb pointing straight at us is almost a dot: keep it whole
   const L = side(1), R = side(-1);
   const cap = (i: number, dir: number, deep: number): V[] => { const n = N[i], t: V = [n[1] * dir, -n[0] * dir], K = 9; return Array.from({ length: K }, (_, q) => { const a = ((q + 1) / (K + 1)) * Math.PI, s = Math.cos(a) * (dir > 0 ? 1 : -1), h = Math.sin(a) * deep; return [C[i][0] + n[0] * r[i] * s + t[0] * r[i] * h, C[i][1] + n[1] * r[i] * s + t[1] * r[i] * h] as V; }); };
   const all = [...L, ...(capB ? cap(m, 1, +capB) : []), ...R.slice().reverse(), ...(capA ? cap(0, -1, +capA) : [])];
