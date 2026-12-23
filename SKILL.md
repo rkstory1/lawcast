@@ -24,15 +24,17 @@ Paths: `SKILL` = the folder of this file. Video folders live in `$LAWCAST_HOME` 
 video. Commands run inside the video folder unless they say `remotion/`. `./py` is the skill's own Python.
 
 ## 0. Setup (first time on a computer)
-1. `bash SKILL/scripts/setup.sh check`, show the list.
-2. If something is missing, say what and why: Node.js 20+ and Remotion (the video engine), ffmpeg (audio and video),
-   Python 3.9 to 3.13 with numpy and faster-whisper (finds the time of every spoken word on this computer). Ask "Shall
-   I install these?", wait, then `bash SKILL/scripts/setup.sh install`. On a Mac without Homebrew the script prints the
-   official command; it needs the user's password, so they run it themselves. Windows: use WSL.
-3. `bash SKILL/scripts/setup.sh demo` makes contact sheets of the demo film ("Conceal your intentions", 44 shots,
+1. `bash SKILL/scripts/setup.sh check` and show the list. When something is missing it also prints how big each part is on
+   the disk (about 1 GB for everything, plus a 480 MB speech model the first time a voice is timed).
+2. Say what and why: Node.js 20+ and Remotion (the video engine, with its own browser), ffmpeg (audio and video),
+   Python 3.9 to 3.13 with numpy and faster-whisper (finds the time of every spoken word on this computer). Show the sizes,
+   ask "Shall I install these?", wait for the yes, then `bash SKILL/scripts/setup.sh install --yes`. It takes a few
+   minutes: run it in the background and tell the user which of the 3 steps it is on. On a Mac without Homebrew the
+   script prints the official command; it needs the user's password, so they run it themselves. Windows: use WSL.
+3. Ask for the channel handle **before** the demo, so the demo already carries it, and save `$LAWCAST_HOME/channel.json`:
+   `{"handle": "@name", "yellow": "#F5C542", "wpm": 160, "voice": {"voice_id": ""}}`. New videos start with it.
+4. `bash SKILL/scripts/setup.sh demo` makes contact sheets of the demo film ("Conceal your intentions", 44 shots,
    estimated timing). Show them: this is the style.
-4. Ask for the channel handle and save `$LAWCAST_HOME/channel.json`:
-   `{"handle": "@name", "yellow": "#F5C542", "wpm": 160, "voice": {"voice_id": "..."}}`. New videos start with it.
 
 ## 1. Topic and titles (gate)
 Read `references/research.md` and `references/script.md`. `bash SKILL/scripts/setup.sh new 001-short-name` makes the
@@ -47,13 +49,24 @@ word count and wait for changes.
 ## 3. Voice (gate)
 Ask which route, and give the cost of B first.
 - **A. Own voice (or any audio they have).** One file of the whole script, or one per part, into `voice/orig/`.
-- **B. ElevenLabs.** With the ElevenLabs connector: list voices, ask for the estimate first (`estimate_only`), show it,
-  and after a yes generate **once**. A repeated call is charged again, so never repeat one as a retry; check whether the first arrived.
-  Without the connector: `./py script2tts.py && ./py tts.py --estimate`, then the user runs `export ELEVENLABS_API_KEY=...`
-  in their own terminal (never in chat, never in a file) and `./py tts.py`. Files go in `voice/orig/`.
-  The demo's 72 s cost 566 credits.
-Then `./py voice.py` (`--fit 68` shortens long pauses and speeds up, 15% at most) and `./py checkcues.py`. Read what it
-heard differently: a real misread needs a new take of that part, so ask before spending again.
+- **B1. ElevenLabs connector** (its tools are in your tool list):
+  1. `./py script2tts.py` writes `voice/prompt.txt`: all parts in one text, a blank line between them, the [warm] tags kept.
+     One take of the whole script keeps one energy; separate parts do not.
+  2. Pick a voice with the list voices tool (a warm storyteller, or the `voice_id` in project.json), and tell the user its name.
+  3. Call the speech tool with that text as `prompt`, the `voice_id`, model `eleven_v4` and `estimate_only: true`. Show the
+     credits, wait for the yes. About 3 credits a word: the demo's 202 words cost 566.
+  4. The same call without `estimate_only`, in the same flow, **once**. A repeated call is charged again, so never repeat
+     one as a retry: ask the status tool for that run until it says completed. If the call seemed to fail, look there first.
+  5. Save the file from its download link: `curl -sSfL -o voice/orig/full.mp3 '<link>'` (the link stops working after a while).
+     Only this take may be in `voice/orig/`: `voice.py` joins everything it finds there.
+  6. Write the `voice_id` into project.json `"voice"` and into channel.json, so the next video sounds the same.
+- **B2. ElevenLabs by API key**, without the connector: `./py script2tts.py && ./py tts.py --estimate`, show it, then the
+  user runs `export ELEVENLABS_API_KEY=...` in their own terminal (never in chat, never in a file) and `./py tts.py`.
+
+Then `./py voice.py` (`--fit 68` shortens long pauses and speeds up, 15% at most) and `./py checkcues.py`. Read all of what
+it prints. "heard" lines: spellings and numbers are fine, a real misread needs a new take, so ask before spending again.
+"WARNING: Whisper did not hear": those times are worked out from the sound, so look at the shot on each of these words; to
+set one by hand add `"times": {"8:tick:1": 35.19}` to project.json (part:word:which, seconds in the video) and run it again.
 Step 4 can start before the voice exists with `./py est-timeline.py`.
 
 ## 4 and 5. Look, then film
@@ -64,8 +77,10 @@ Read `references/look.md`, `references/shots.md`, `references/kit.md` and `refer
   places and acting. Do not ship the demo's scenes in a new video.
 - **Cast first:** `cd remotion && node stills.mjs CastTest 1 out/cast 1`, and look at every face at full size.
 - **Look gate:** build the first 10 to 15 s, `./py stills.py first 15`, show the sheet, ask "Is this the look?"
-- Check every shot at its start, middle and end: `./py stills.py shots 0.06`, `shots 0.65`, `shots 0.95`. Then open the
-  weak ones alone at full size. Fix, and do the whole pass a second time.
+- **Places:** `engine/shop.tsx` is a plain shop, counter, money and clocks for any story. For another place read
+  `references/sets.md` (build your own set) and put it in `remotion/src/film/`.
+- Check every shot at its start, middle and end: `./py stills.py review`. It also checks the code for mistakes, and prints
+  which second each picture is. Then open the weak ones alone at full size. Fix, and do the whole pass a second time.
 - Motion cannot be judged from single stills: render a draft (`cd remotion && node render.mjs 0.5 Short`) and cut a sheet
   with a frame every 0.4 s. Look for frozen poses, elbows that jump, sliding feet.
 
@@ -80,8 +95,12 @@ cd remotion && nohup node render.mjs 1 Short > render.log 2>&1 &     # 1 = 1080p
 cd .. && bash finish.sh Short                                         # out/<slug>-short.mp4 + flash check
 ./py srt.py                                                           # out/captions.srt
 ```
-On a Mac put `caffeinate -d` before `node`: a sleeping display can stall the browser. A stopped render goes on with
-`RESUME=1`; `CONC=2` if the computer is busy. Take stills from the final file, read them once more, fill `upload.md`
+On a Mac put `caffeinate -d` before `node`: a sleeping display can stall the browser. It renders 3 frames at a time in
+segments of 15 s (450 frames). `CONC=2` if the computer is busy; `RESUME=1` goes on after a stop. **One shot changed:**
+`ONLY=1410 node render.mjs 1 Short` renders only the segment with frame 1410 in it (second x 30), then
+`RESUME=1 node render.mjs 1 Short` joins, about a minute in all. If it says "Look at this frame", open those stills: a flash that
+returns on the same frames is something shaking in the drawing, not a broken render.
+The file is about 1.5 MB a second, right for uploading; `SHARE=1 bash finish.sh Short` adds a small copy to send. Take stills from the final file, read them once more, fill `upload.md`
 and show it. The user watches and uploads. Never sign in or upload for them.
 
 ## Files
@@ -91,9 +110,9 @@ and show it. The user watches and uploads. Never sign in or upload for them.
 | `scripts/ytsearch.py` | YouTube search results with views, age, length (no API key) |
 | `scripts/script2tts.py`, `tts.py` | script to speech parts; ElevenLabs by API (key from the environment) |
 | `scripts/voice.py`, `est-timeline.py` | word timings from the real voice, or an estimate |
-| `scripts/checkcues.py`, `stills.py`, `sheet.sh` | cue and shot order check; stills and contact sheets |
+| `scripts/checkcues.py`, `stills.py`, `sheet.sh` | cue and shot order check; stills and contact sheets (`first`, `shots`, `review`) |
 | `scripts/sfx.py`, `mix.py`, `voiceband.py` | synthesised sounds; the -14 LUFS mix; music check |
 | `scripts/finish.sh`, `flicker.py`, `srt.py`, `paint.py` | final file; flash check; captions; paint and paper textures |
-| `templates/remotion/src/engine/` | people, hands, faces, acting, sets, props, light, title and words |
+| `templates/remotion/src/engine/` | people, hands, faces, acting, sets, a neutral shop, props, light, title and words |
 | `templates/remotion/src/film/`, `templates/demo/` | the demo film, its script and sound list |
 | `templates/starter/`, `templates/project/` | what a new video starts with |

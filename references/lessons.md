@@ -41,3 +41,16 @@
 - A pencil lies between thumb and first finger: the thumb is drawn over it, close behind the fingertip. The hand called `pen` is only right with a
   `Pen` in it; use `grip` for a hand that drops something.
 - Something in front of the lens at counter height is out of frame in a close shot. Look at the still, then raise it.
+
+## From the first film made by somebody else
+- Whisper puts the start of a word inside the pause before it, 0.4 to 0.6 s early, and skips short words said alone
+  ("Forty." "Tick."). `voice.py` moves the starts and lists the missed words: look at those shots.
+- Several faults were the same one: the hand that mattered was on the far arm, behind the body. Use the near arm.
+- `side` hair had holes that showed the wall. A lock that folds over itself must be its own path. After any change to hair look
+  at `HairTest`: its green background shows a hole at once.
+- A thing carried by a person is a child of the person, or it slides away from the hands when they walk.
+- The hero clock and the wall clocks need a time each. Notes, clocks and cups must also be in the next shot: check who holds what.
+- A long hold needs a second action halfway: the eyes drop, a hand opens, a clock ticks.
+- A thing that shakes fast (alarm, bell) counts as a flash. `Alarm` in shop.tsx has a speed that passes; copy it.
+- Raise shop signs above the heads: check a wide shot with people in it before writing the rest.
+- Do not trust that an edit of project.json landed: the title on the first sheet shows it.

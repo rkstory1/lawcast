@@ -239,12 +239,13 @@ export const Person: React.FC<PersonProps> = ({ look, pose, x = 0, y = 0, s = 1,
         {[-1, 1].map((sd) => facing(sd * 60) > 0 && <path key={sd} d={stroke([S(sd * 70, -44, 3), S(sd * 96, -46, 3)], 6, { a: 1, b: 1 })} fill={mix(c, '#3A1A20', 0.2)} />)}
         {patch([[-34, 18, 4], [34, 18, 4], [36, 66, 4], [0, 72, 4], [-36, 66, 4]], mix(c, '#3A1A20', 0.12), 0.8)}{lineOn([[-46, -30, 4], [-30, -10, 4], [-22, 8, 4]], 0.85, 0.7)}{lineOn([[40, 80, 4], [34, 104, 4], [38, 122, 4]], 0.85, 0.7)}</g>; })()}
       {collar()}
-      {children}
       <g transform={`translate(${hc[0].toFixed(2)},${hc[1].toFixed(2)}) rotate(${tiltAll.toFixed(2)} 0 30) scale(${HS})`}><Head look={look} pose={{ ...p, yaw: yawN }} frame={frame} lw={lw / HS} light={light} tone={tone} detail={detail} /></g>
       {shawl}
       {look.bag && !isBack && <path d={stroke(onS([[-50, -190, 7], [-10, -120, 7], [30, -50, 7], [72, 6, 6]]), 9, { a: 1, b: 1, vary: 0 })} fill={tone(look.bag)} className="ls" stroke={ink} strokeWidth={lw * 0.8} />}
+      {/* a carried thing: over the shawl, under the arms */}
+      {children}
       {[aL, aR].filter((a) => !behind(a)).sort((a, b) => a.z - b.z).map((a) => <Arm key={a.sd} a={a} part={raised(a) ? 'up' : 'all'} />)}
-      {look.shawl && !isBack && <><clipPath id={`${id}s`}><path d={poly(shawlClip())} /></clipPath><g clipPath={`url(#${id}s)`}>{shawl}</g></>}
+      {look.shawl && !isBack && !children && <><clipPath id={`${id}s`}><path d={poly(shawlClip())} /></clipPath><g clipPath={`url(#${id}s)`}>{shawl}</g></>}
       {[aL, aR].filter((a) => !behind(a) && raised(a)).sort((a, b) => a.z - b.z).map((a) => <Arm key={'f' + a.sd} a={a} part="fore" />)}
     </g>
   );

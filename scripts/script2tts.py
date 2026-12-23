@@ -1,4 +1,5 @@
-"""script2tts.py -> voice/voice-tts.json from script.md (each part is "### NN Title" followed by a fenced block).
+"""script2tts.py -> voice/voice-tts.json (one entry per part, for tts.py) and voice/prompt.txt (all parts as one text, for the
+ElevenLabs connector) from script.md (each part is "### NN Title" followed by a fenced block).
 Prints parts, words, characters and the voice length at project.json "wpm" next to "target_seconds",
 and warns about long dashes and questions (both read badly in text to speech)."""
 import re, json, os
@@ -6,7 +7,8 @@ s = open('script.md').read()
 blocks = re.findall(r'### (\d+) (.*?)\n```\n(.*?)\n```', s, re.S)
 if not blocks: raise SystemExit('no parts found: every part needs "### NN Title" and a fenced block under it')
 d = {n: b.strip() for n, _, b in blocks}
-os.makedirs('voice/raw', exist_ok=True); json.dump(d, open('voice/voice-tts.json', 'w'), indent=1)
+os.makedirs('voice', exist_ok=True); json.dump(d, open('voice/voice-tts.json', 'w'), indent=1)
+open('voice/prompt.txt', 'w').write('\n\n'.join(d.values()) + '\n')   # a blank line between parts gives the pause
 clean = lambda b: re.sub(r'\[[a-z ]+\]\s*', '', b)
 w = sum(len(clean(b).split()) for b in d.values()); c = sum(len(clean(b)) for b in d.values())
 cfg = json.load(open('project.json')); wpm = cfg.get('wpm', 155); tail = cfg.get('tail', 1.4)

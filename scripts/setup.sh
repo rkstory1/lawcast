@@ -1,7 +1,8 @@
 #!/bin/bash
 # lawcast setup.
 #   setup.sh check             what is installed and what is missing (changes nothing)
-#   setup.sh install           installs what is missing: Node, ffmpeg, Python packages, Remotion and its browser
+#   setup.sh install [--yes]   installs what is missing: Node, ffmpeg, Python packages, Remotion and its browser.
+#                              Prints what and how big first, then asks. --yes: the user has already said yes
 #   setup.sh new 001-my-story  a new, empty video folder in the workspace (one placeholder shot, no demo content)
 #   setup.sh demo              the demo film as a project, rendered as contact sheets of stills on an estimated
 #                              timeline (proves the install works and shows the style; no voice needed)
@@ -33,11 +34,32 @@ check() {
   if [ -x "$VENV/bin/python" ] && "$VENV/bin/python" -c "import numpy, faster_whisper" 2>/dev/null; then ok "python packages (numpy, faster-whisper)"
   else PY=$(pybin); [ -n "$PY" ] && ok "python $($PY -V 2>&1 | cut -d' ' -f2)" || no "python 3.9 to 3.13"; no "python packages in $VENV"; fi
   [ -d "$KIT/node_modules/remotion" ] && ok "remotion $(node -p "require('$KIT/node_modules/remotion/package.json').version")" || no "remotion in $KIT"
+  [ -d "$KIT/node_modules/remotion" ] && { [ -x "$KIT/node_modules/.bin/tsc" ] && ok "typescript (checks the film for mistakes)" || echo "  optional typescript, checks the film for mistakes: setup.sh install adds it"; }
+  whisper && ok "speech model $MODEL_NAME (finds the word times)" || echo "  later    speech model $MODEL_NAME, about 480 MB, downloads itself the first time voice.py runs"
   echo "  workspace: $HOME_DIR"
-  [ "$MISSING" = 0 ] && echo "Everything is ready." || echo "Run: setup.sh install"
+  if [ "$MISSING" = 0 ]; then echo "Everything is ready."; else sizes; echo "Ask the user, then run: setup.sh install --yes"; fi
+}
+MODEL_NAME="${MODEL:-small.en}"
+whisper() { [ -d "${HF_HOME:-$HOME/.cache/huggingface}/hub/models--Systran--faster-whisper-$MODEL_NAME" ]; }
+venv_ok() { [ -x "$VENV/bin/python" ] && "$VENV/bin/python" -c "import numpy, faster_whisper" 2>/dev/null; }
+# what an install puts on the disk (measured on a Mac; the download itself is smaller, and less if npm or pip has it cached)
+sizes() {
+  echo "Still to install (size on the disk, about):"
+  node_ok || echo "  Node.js                         160 MB   the engine runs on it"
+  have ffmpeg || echo "  ffmpeg                          90 MB, more with what it needs   cuts and joins video and sound"
+  venv_ok || [ -n "$(pybin)" ] || echo "  Python 3.12                     about 100 MB"
+  venv_ok || echo "  numpy + faster-whisper          230 MB   in $VENV"
+  [ -d "$KIT/node_modules/remotion" ] || echo "  Remotion, and its own browser   780 MB   in $KIT (460 MB of it is the browser)"
+  whisper || echo "  speech model, at the first voice  480 MB"
+  FREE=$(df -Pk "$HOME" | awk 'NR==2 { printf "%d", $4 / 1048576 }'); echo "  Free on this disk: $FREE GB. Allow a few minutes on a fast line, longer on a slow one."
 }
 
 install() {
+  sizes
+  if [ "$1" != --yes ]; then
+    if [ -t 0 ]; then printf "Install these now? [y/N] "; read -r A; case "$A" in y|Y|yes) ;; *) echo "Nothing installed."; exit 0 ;; esac
+    else echo "Nothing installed yet. When the user has said yes: setup.sh install --yes"; exit 0; fi
+  fi
   mkdir -p "$SHARED"
   if [ "$OS" = Darwin ]; then
     if ! node_ok || ! have ffmpeg || [ -z "$(pybin)" ]; then
@@ -61,12 +83,15 @@ install() {
     fi
   fi
   if ! [ -x "$VENV/bin/python" ]; then echo "creating the Python environment in $VENV"; $(pybin) -m venv "$VENV"; fi
+  echo "1 of 3  Python packages"
   "$VENV/bin/python" -m pip install -q --upgrade pip
-  "$VENV/bin/python" -m pip install -q numpy faster-whisper
+  venv_ok || "$VENV/bin/python" -m pip install --progress-bar on numpy faster-whisper
   mkdir -p "$KIT"; cp "$SKILL/templates/remotion/package.json" "$KIT/package.json"
-  echo "installing Remotion (a few minutes the first time)"
+  echo "2 of 3  Remotion"
   (cd "$KIT" && npm install --no-fund --no-audit --loglevel=error)
-  (cd "$KIT" && npx --yes remotion browser ensure >/dev/null 2>&1 || true)
+  echo "3 of 3  Remotion's own browser (a 140 MB download, 460 MB on the disk)"
+  (cd "$KIT" && npx --yes remotion browser ensure) || echo "  the browser did not download now; the first render tries again"
+  echo "On the disk: $(du -sh "$SHARED" | cut -f1) in $SHARED"
   check
 }
 
@@ -105,15 +130,16 @@ PY
 }
 
 demo() {
+  [ -f "$HOME_DIR/channel.json" ] || echo "note: no channel.json yet, so the demo shows @yourchannel. Ask for the handle first."
   D=$(new "${1:-000-demo}" demo | tail -1)
   cd "$D"
   ./py est-timeline.py && ./py checkcues.py
   cd remotion && node stills.mjs Short 0.5 out/demo $(seq 1 2 71) >/dev/null
   cd .. && bash sheet.sh remotion/out/demo
-  echo "demo ready: $D (contact sheet in remotion/out/demo/sheet-01.jpg)"
+  echo "demo ready: $D (contact sheets in remotion/out/demo/)"
 }
 
 case "$1" in
-  check) check ;; install) install ;; new) new "$2" ;; demo) demo "$2" ;;
-  *) echo "usage: setup.sh check | install | new 001-story | demo"; exit 1 ;;
+  check) check ;; install) install "$2" ;; new) new "$2" ;; demo) demo "$2" ;;
+  *) echo "usage: setup.sh check | install [--yes] | new 001-story | demo"; exit 1 ;;
 esac

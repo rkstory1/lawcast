@@ -25,7 +25,17 @@ for name, expr in re.findall(r"\[\s*(\w+)\s*,\s*([^\[\]]+?)\s*\]", body):
     except Exception: bad += 1; print('could not read the start of', name, ':', expr)
 for (a, ta), (b, tb) in zip(starts, starts[1:]):
     if tb <= ta: bad += 1; print(f'ORDER: {b} starts at {tb:.2f} s, before or with {a} at {ta:.2f} s')
-    elif tb - ta < 1.2: print(f'short shot: {a} lasts {tb - ta:.2f} s')
+# short shots are part of the style (a run of three quick cuts); only a shot too short to read, or a long run, is a mistake
+lens = [(a, tb - ta) for (a, ta), (_, tb) in zip(starts, starts[1:] + [('', TL['end'])])]
+for a, d in lens:
+    if 0 < d < .55: print(f'too short to read: {a} lasts {d:.2f} s')
+    if d > 4: print(f'long shot: {a} lasts {d:.1f} s, give it a second action or cut it')
+run = []
+for a, d in lens + [('', 9)]:
+    if d < 1.2: run.append(a); continue
+    if len(run) > 5: print(f'{len(run)} short shots in a row ({run[0]} to {run[-1]}): will feel rushed unless the story is a rush here')
+    run = []
+if lens: ds = sorted(d for _, d in lens); print(f'shot length: middle {ds[len(ds) // 2]:.1f} s, {sum(d < 1.2 for d in ds)} of {len(ds)} under 1.2 s')
 import os; os.makedirs('remotion/out', exist_ok=True); json.dump({'end': TL['end'], 'shots': starts}, open('remotion/out/shots.json', 'w'))
 print(f'{n_cues} cues, {len(starts)} shots, {"all found, in order" if not bad else str(bad) + " problems"}' + (' (ESTIMATED timeline)' if TL.get('estimated') else ''))
 raise SystemExit(1 if bad else 0)

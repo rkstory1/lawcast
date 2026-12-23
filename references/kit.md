@@ -21,6 +21,19 @@ const S05 = take(({ f, t, u, at, len }) =>          // f frame in the shot, t fi
 - **acting.ts:** `EMO` faces (happy warm sly neutral curious thinking doubtful worried sad shocked stern bored proud),
   `G` arm positions (`G.hips`, `G.fold`, `G.clasp`, `G.open`, `G.rest`), `kfPose(f, [[0, pose], [14, pose, E.back]])`, `say`, `chat`, `beats`, `nod`,
   `shake`, `blend`, `walk`, `walkZ`, `sit`. Order matters: spread `nod` and `beats` last.
+- **Which arm goes behind the body.** Once `body` passes about 15 degrees the FAR arm is drawn behind the torso: facing right
+  (`body` > 0) that is the right hand (`rhx`), facing left the left hand (`lhx`). So a hand that has to be seen is the near one:
+  **facing right use `lhx`/`handL`, facing left use `rhx`/`handR`**. For two hands on one thing keep `body` at 12 or less
+  and turn only the head (`yaw`). The far arm does come in front while its hand works at the chest or belly (folded arms).
+- **Ready poses** (acting.ts), all with the near arm, `dir` 1 facing right, -1 facing left. Spread them after the face:
+  `carry(dir, w, y)` a thing w wide in front of the body, its foot at y: `<Who pose={{ ...EMO.warm, ...carry(1) }} handL="flat"
+  handR="flat"><TableClock y={-334} s={0.78} /></Who>` (while walking spread `walk(...)` first, `carry` after) ·
+  `toMouth(dir)` cough or gasp, hand `fist` or `flat` · `toLips(dir)` finger on the lips, hand `point` · `toBrow(dir)` palm on
+  the forehead, hand `flat`. See them all: `node stills.mjs HandTest 1 out/test 0.5`.
+- **shop.tsx, a place for any story:** `Shop` (inside: `top` on the counter, `onWall`, `back`, `door` and `bell` 0..1, `wall` colour,
+  `stock` jars books boxes cloth clocks), `ShopFront` (the street outside: `sign` text, `stock` in the window, `hang`, `mood`),
+  `Notes n v kind` in a hand, `Coins`, `CashBox open`, `Dial`, `TableClock`, `TallClock`, `WallClock`, `Alarm ring`, `Stock` a shelf.
+  In `Shop` people stand at x -215 and 215, z 40, on both sides of the counter; its top is y -246. Sheet: `ShopTest` at 0.5 and 1.5.
 - **sets.tsx:** `Street` (tea stall left, shop with a shutter right: `stall sign shutter poster shopLit mood`; `stall` and `sign` are the words on the two boards), `Alley`, `Stall`
   (behind the counter), `Room` (a desk at night). `mood`: day dawn dusk night.
   `Stall` has four corners so a place can come back without repeating: `corner="shelves"`, `"window"`, `"door"`, `"menu"`;
@@ -37,11 +50,11 @@ const S05 = take(({ f, t, u, at, len }) =>          // f frame in the shot, t fi
 - **cast.ts:** `CAST` and `crowd(n)`, a different passer-by for every number.
 - **timing:** `ps(n)`, `pe(n)`, `cue(n, 'word', k)` (k = 1 is the second time it is said).
 
-**Test sheets.** `FaceTest`, `PoseTest` and `PenTest` (PoseTest.tsx) are compositions for judging the engine on its own:
+**Test sheets.** `FaceTest`, `PoseTest`, `HandTest`, `HairTest`, `ShopTest` and `PenTest` (PoseTest.tsx) are compositions for judging the engine on its own:
 `node stills.mjs PoseTest 1 out/test 0.5`.
 
 **Layers.** `LAYERS=0 PNG=1 node stills.mjs Short 2 out/look 8.6` draws a frame with only part of the look:
 0 flat colours, 1 plus ink lines, 2 plus shadow and light on people and objects, 3 everything (lamp glow, warm-to-cool light,
 wall stains, brush and paper texture, grain, dark edges). Handy for a making-of, and to see which layer is at fault.
 
-A new story needs its own place: copy `Room` or `Stall`, change what is on the walls, and draw 4 to 6 props that belong there.
+A new story needs its own place: start from `Shop`, or build one with `references/sets.md`.

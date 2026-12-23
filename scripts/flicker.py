@@ -1,6 +1,6 @@
 """flicker.py video.mp4 -> frames that differ from both neighbours while the neighbours match each other (a one-frame
-flash, the typical browser-render glitch). Run it on every final file. A counting number can show up as a false hit:
-look at those frames before re-rendering."""
+flash, the typical browser-render glitch). Run it on every final file. A fast shake or a counting number can show up as a
+false hit: look at the frames it lists before re-rendering. One hit per line after the first: frame, second, how different."""
 import subprocess, sys, numpy as np
 W, H = 320, 180
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', sys.argv[1], '-vf', f'scale={W}:{H},format=gray', '-f', 'rawvideo', '-'], stdout=subprocess.PIPE)
@@ -16,4 +16,4 @@ for n in range(1, len(frames) - 1):
     if min(d1, d2) > 1.5 and d0 < 0.5 * min(d1, d2):
         hits.append((n, round(n / 30, 2), round(float(d1), 2), round(float(d2), 2), round(float(d0), 2)))
 print(len(frames), 'frames,', len(hits), 'flashes')
-for h in hits: print(h)
+for n, t, *d in hits: print(f'frame {n} at {t} s  {d}')

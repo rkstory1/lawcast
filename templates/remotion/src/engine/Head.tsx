@@ -41,6 +41,8 @@ function growHair(style: string, seed: number): Lock[] {
     if (style === 'swept') for (let az = -58; az <= 58; az += 13) flowFrom(dir(0, -20), dir(az, 44 + r(q) * 4), 44 + r(q + 3) * 12, 18 + r(q + 4) * 22, 5, 17 + r(q + 5) * 7, 19 + r(q + 6) * 5, true, q++);
     else if (style === 'side') for (let az = -40; az <= 66; az += 11) flowFrom(opp, dir(az, 54 - Math.abs(az) * 0.12 + r(q) * 4), 24 + r(q + 3) * 12, 20 + r(q + 4) * 14, 8, 13 + r(q + 5) * 6, 18 + r(q + 6) * 5, true, q++);
     else for (let az = -66; az <= 66; az += style === 'crop' ? 11 : 12) flowFrom(opp, dir(az + (r(q) - 0.5) * 8, 52 - Math.abs(az) * 0.16 + r(q + 1) * 5), (20 + r(q + 3) * 17) * L, 10 + (r(q + 4) - 0.35) * 46, 9, (11 + r(q + 5) * 9) * (0.4 + 0.6 * L), 17 + r(q + 6) * 6, true, q++);
+    // the parting of `side` hair: broad locks over the crown, or the two halves stand apart and the wall shows between them
+    if (style === 'side') for (const [a, b, c, d, w] of [[-100, 30, -14, 66, 46], [-80, 22, -40, 72, 40], [-126, 46, 20, 74, 46]]) { const u = dir(a, b), v = dir(c, d); out.push({ s: Array.from({ length: 7 }, (_, i) => at(slerp(u, v, i / 6), -19)), w, c: -1, front: true, r: q++ }); }
     // sideburns
     for (const sd of [-1, 1]) for (const e of [16, 4]) flowFrom(opp, dir(sd * (74 + r(q) * 4), e + 10), 20 * L + 4, 0, 3, 3, 13, true, q++);
   } else if (style === 'balding') {
@@ -110,13 +112,13 @@ export const Head: React.FC<HeadProps> = ({ look, pose: p, frame, lw, light: lig
   const sway = (z: number) => noise(frame / 34 + z, seed) * 0.8;
   const drawLock = (l0: Lock, cut = false) => {
     let l = l0; if (cut && l.s.length > 5) { const n = l.s.findIndex(([x, , z]) => Z(x, z) < -6); if (n >= 0) l = { ...l, s: l.s.slice(0, Math.max(3, n + 1)) }; }
-    if (l.s.length === 1) { const [x, y, z] = l.s[0]; const q = X(x, y, z); return { d: smooth(blob(q[0] + sway(l.r), q[1], l.w, l.w * 0.94, l.r, 9, 0.16), true), z: Z(x, z), q: [q], w: l.w }; }
+    if (l.s.length === 1) { const [x, y, z] = l.s[0]; const q = X(x, y, z); return { d: smooth(blob(q[0] + sway(l.r), q[1], l.w, l.w * 0.94, l.r, 9, 0.16), true), z: Z(x, z), q: [q], w: l.w, fold: false }; }
     const q = l.s.map(([x, y, z], n) => { const v = X(x, y, z); return [v[0] + sway(l.r * 0.3) * (n / l.s.length), v[1]] as V; }), z = Z(l.s[2][0], l.s[2][2] + 10), ze = Z(l.s[l.s.length - 1][0], l.s[l.s.length - 1][2] + 10);
-    const c = curve(q, false, 4), L: V[] = [], R: V[] = [], m = c.length - 1, long = l0.s.length > 7;
-    c.forEach((v, n) => { const a = c[Math.max(0, n - 1)], b = c[Math.min(m, n + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = n / m; const w = (l.w / 2) * (long ? 0.7 + 0.5 * Math.sin(Math.PI * t) : Math.min(1, 0.45 + t * 3) * Math.min(1, (1 - t) * 1.75) * (1.08 + 0.12 * Math.sin(t * 9 + l0.r)) + 0.15); L.push([v[0] - ((b[1] - a[1]) / d) * w, v[1] + ((b[0] - a[0]) / d) * w]); R.push([v[0] + ((b[1] - a[1]) / d) * w, v[1] - ((b[0] - a[0]) / d) * w]); });
+    const c = curve(q, false, 4), L: V[] = [], R: V[] = [], m = c.length - 1, long = l0.s.length > 7; let fold = false;
+    c.forEach((v, n) => { const a = c[Math.max(0, n - 1)], b = c[Math.min(m, n + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = n / m; const w = (l.w / 2) * (long ? 0.7 + 0.5 * Math.sin(Math.PI * t) : Math.min(1, 0.45 + t * 3) * Math.min(1, (1 - t) * 1.75) * (1.08 + 0.12 * Math.sin(t * 9 + l0.r)) + 0.15); L.push([v[0] - ((b[1] - a[1]) / d) * w, v[1] + ((b[0] - a[0]) / d) * w]); R.push([v[0] + ((b[1] - a[1]) / d) * w, v[1] - ((b[0] - a[0]) / d) * w]); if (n) for (const s of [L, R]) if ((s[n][0] - s[n - 1][0]) * (v[0] - c[n - 1][0]) + (s[n][1] - s[n - 1][1]) * (v[1] - c[n - 1][1]) < 0) fold = true; });
     let ring = [...L, ...R.reverse()], ar = 0; for (let n = 0; n < ring.length; n++) { const a = ring[n], b = ring[(n + 1) % ring.length]; ar += a[0] * b[1] - b[0] * a[1]; }
     if (ar < 0) ring = ring.reverse();   // same winding everywhere, so overlapping locks never cut holes
-    return { d: smooth(ring.filter((_, n) => n % 2 === 0 || n === m), true), z: long ? z : Math.min(z, ze + 26), q, w: l.w };
+    return { d: smooth(ring.filter((_, n) => n % 2 === 0 || n === m), true), z: long ? z : Math.min(z, ze + 26), q, w: l.w, fold };
   };
   const D = locks.map((l) => ({ l, ...drawLock(l) })).filter((d) => !look.cap || d.q.every((v) => v[1] > -46));   // a cap presses the hair down
   const isLong = ['bun', 'braid', 'ponytail', 'bob'].includes(style), rowsBack = D.filter((d) => d.z > -40 && !(yw > 14 && yw < 96 && d.q.some((v) => v[1] > -26 && v[0] > 58))), rowsFront = (isLong ? locks.filter((l) => l.front).map((l) => ({ l, ...drawLock(l, true) })) : D).filter((d) => d.z > (d.l.front ? -6 : 8));
@@ -126,9 +128,11 @@ export const Head: React.FC<HeadProps> = ({ look, pose: p, frame, lw, light: lig
   const skull = smooth(Array.from({ length: 20 }, (_, n) => { const a = (n / 20) * Math.PI * 2; const x = skullC[0] + Math.cos(a) * skR, y = skullC[1] + Math.sin(a) * (rec ? 82 : 87); return [y > -46 ? far(x, y) : x, y] as V; }), true);
   const nape = X(0, 10, -46), napeD = smooth(blob(nape[0], nape[1], 34 + 28 * Math.abs(C), 34, 3, 12, 0.05), true);
   const hairInk = mix(ink, '#160A0A', 0.75);   // darker than the hair, or close-ups show a red edge round every lock
-  const Union: React.FC<{ ds: string[]; fill: string }> = ({ ds, fill }) => { const d = ds.join(''); return <><path className="ln" d={d} fill={hairInk} stroke={hairInk} strokeWidth={lw * 1.7} strokeLinejoin="round" /><path d={d} fill={fill} /></>; };
+  // one outline round all locks. A lock that folds over itself is its own path: inside the big one it would cut a hole
+  const Union: React.FC<{ ds: string[]; own?: string[]; fill: string }> = ({ ds, own = [], fill }) => { const all = [ds.join(''), ...own]; return <>{all.map((d, n) => <path key={'i' + n} className="ln" d={d} fill={hairInk} stroke={hairInk} strokeWidth={lw * 1.7} strokeLinejoin="round" />)}{all.map((d, n) => <path key={'f' + n} d={d} fill={fill} />)}</>; };
+  const split = (rows: typeof D) => ({ ds: rows.filter((d) => !d.fold).map((d) => d.d), own: rows.filter((d) => d.fold).map((d) => d.d) });
   const strands = (rows: typeof D) => detail < 0.4 ? null : <g className="ln">
-    {rows.map(({ l, q, w }) => q.length === 1
+    {rows.filter((d) => d.l.c >= 0).map(({ l, q, w }) => q.length === 1
       ? <path key={l.r} d={stroke([[q[0][0] - w * 0.55, q[0][1] + w * 0.1], [q[0][0] - w * 0.2, q[0][1] - w * 0.55], [q[0][0] + w * 0.45, q[0][1] - w * 0.3], [q[0][0] + w * 0.3, q[0][1] + w * 0.35]], lw * 0.85, { seed: l.r })} fill={l.c > 0.6 ? mix(hairC, '#D08A54', 0.35) : mix(hairC, ink, 0.6)} opacity={0.8} />
       : <g key={l.r}>
         <path d={stroke(q.map((v, n) => [v[0] + w * 0.33 * (1 - n / q.length), v[1] + w * 0.12] as V), lw * 0.8, { seed: l.r, a: 0.1, b: 0.1 })} fill={mix(hairC, '#120605', 0.6)} opacity={0.75} />
@@ -262,9 +266,9 @@ export const Head: React.FC<HeadProps> = ({ look, pose: p, frame, lw, light: lig
     <g transform={flip < 0 ? 'scale(-1,1)' : undefined}>
       <defs><filter id={`${id}b`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation={2.6} /></filter><radialGradient id={`${id}r`}><stop offset="0" stopColor={warmC} stopOpacity="0.75" /><stop offset="1" stopColor={warmC} stopOpacity="0" /></radialGradient><clipPath id={`${id}f`}><path d={poly(skinPts)} /></clipPath></defs>
       {tz < 0 && <Extra />}
-      {style !== 'bald' && !(style === 'balding') && <Union ds={[skull, ...(style === 'bun' || style === 'ponytail' ? [] : [napeD]), ...rowsBack.map((d) => d.d)]} fill={hairC} />}
+      {style !== 'bald' && !(style === 'balding') && <Union ds={[skull, ...(style === 'bun' || style === 'ponytail' ? [] : [napeD]), ...split(rowsBack).ds]} own={split(rowsBack).own} fill={hairC} />}
       {(style === 'bald' || style === 'balding') && <Union ds={[skull, napeD]} fill={skin} />}
-      {style === 'balding' && <Union ds={rowsBack.map((d) => d.d)} fill={hairC} />}
+      {style === 'balding' && <Union {...split(rowsBack)} fill={hairC} />}
       {yw > 100 && <>{strands(rowsBack)}</>}
       {!isLong || yw > 100 ? null : <>{ear(-1)}{ear(1)}</>}
       {!isLong && <>{ear(1)}</>}
@@ -294,7 +298,7 @@ export const Head: React.FC<HeadProps> = ({ look, pose: p, frame, lw, light: lig
         {look.bindi && yw < 80 && (() => { const b = X(0, -22, 66); return <ellipse cx={b[0]} cy={b[1]} rx={3.4 * (0.5 + 0.5 * C)} ry={3.6} fill={tone(look.bindi)} />; })()}
         {(p.tear ?? 0) > 0.1 && [-1].map((sd) => { const q = X(sd * 30, 14 + ((frame * 1.1) % 34), 58); return <path key={sd} d={`M${q[0]},${q[1] - 7}q6,8 0,11q-6,-3 0,-11z`} fill="#CFE6E4" className="ls" stroke={skinInk} strokeWidth={0.8} opacity={p.tear} />; })}
       </>}
-      {visor && style !== 'bald' && <><Union ds={rowsFront.map((d) => d.d)} fill={hairC} />{strands(rowsFront)}</>}
+      {visor && style !== 'bald' && <><Union {...split(rowsFront)} fill={hairC} />{strands(rowsFront)}</>}
       {!isLong && ear(-1)}
       {tz >= 0 && <Extra />}
       {look.glasses && yw < 100 && <g fill="none" className="ls" stroke={ink} strokeWidth={lw * 1.5}>

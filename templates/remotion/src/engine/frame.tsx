@@ -18,17 +18,25 @@ const HIDE = ['.ln{display:none}.ls{stroke:none}', '.sh{display:none}', '.gl,.pt
 const Title: React.FC<{ text: string; size: number; yellow: string }> = ({ text, size, yellow }) => <div style={{ fontFamily: TITLE, fontSize: size, lineHeight: 0.98, color: '#FFFFFF', textAlign: 'center', letterSpacing: -size * 0.018 }}>{text.split(/(\*[^*]+\*)/).filter(Boolean).map((q, i) => (q[0] === '*' ? <span key={i} style={{ color: yellow }}>{q.slice(1, -1)}</span> : <span key={i}>{q}</span>))}</div>;
 
 type Line = { words: Word[]; s: number; e: number };
+// A line never ends on a small word that belongs to the next one ("... to the / same man"). scripts/srt.py uses the same rule.
+const WEAK = new Set('a an the to of in on at by for from with and but or nor so as if than that this these those his her its my your our their he she it we they i you is are was were be been has had have do did does not no very too into onto over under one two even before after until because when while'.split(' '));
+const breakSentence = (w: Word[], maxLen: number): Word[][] => {
+  // every way to cut the sentence is scored, the cheapest wins: even lengths, a cut after a comma, no word left alone
+  const n = w.length, len = (a: number, b: number) => w.slice(a, b).reduce((k, q) => k + q.t.length + 1, -1), goal = len(0, n) / Math.ceil(len(0, n) / maxLen);
+  const best = [0], from = [0];
+  for (let b = 1; b <= n; b++) { best[b] = Infinity; for (let a = b - 1; a >= 0; a--) { const l = len(a, b); if (l > maxLen && b - a > 1) break;
+    const end = b === n, t = w[b - 1].t; let c = best[a] + 30 + Math.pow((l - goal) / 3, 2);
+    if (!end) c += /[,;:]$/.test(t) ? -25 : WEAK.has(t.toLowerCase().replace(/[^a-z]/g, '')) ? 70 : 0;
+    if (n > 2 && b - a === 1 && l < 11) c += 60; if (end && a > 0 && l < maxLen * 0.36) c += 30;
+    if (c < best[b]) { best[b] = c; from[b] = a; } } }
+  const out: Word[][] = []; for (let b = n; b > 0; b = from[b]) out.unshift(w.slice(from[b], b)); return out;
+};
 const lines = (maxLen: number): Line[] => {
-  // one sentence at a time, cut into lines of about the same length, so no word is left alone
   const all = PARTS.flatMap((p) => p.words), out: Line[] = []; let sent: Word[] = [];
-  const len = (w: Word[]) => w.map((q) => q.t).join(' ').length;
-  all.forEach((w, i) => { sent.push(w); if (i < all.length - 1 && !/[.?!]$/.test(w.t)) return;
-    const n = Math.ceil(len(sent) / maxLen), goal = len(sent) / n; let cur: Word[] = [], made = 0;
-    sent.forEach((q, k) => { const nx = sent[k + 1]; cur.push(q); const now = len(cur), room = made < n - 1, over = nx && now + 1 + nx.t.length > maxLen + 3; if (!nx || over || (room && (now >= goal - 2 || (/[,;:]$/.test(q.t) && now > goal * 0.55)))) { out.push({ words: cur, s: cur[0].s, e: q.e }); cur = []; made++; } });
-    sent = []; });
+  all.forEach((w, i) => { sent.push(w); if (i < all.length - 1 && !/[.?!]["')]*$/.test(w.t)) return; for (const c of breakSentence(sent, maxLen)) out.push({ words: c, s: c[0].s, e: c[c.length - 1].e }); sent = []; });
   out.forEach((l, i) => { const n = out[i + 1]; l.e = n ? Math.min(n.s, l.e + 0.8) : l.e + 0.8; }); return out;
 };
-const L30 = lines(27), L44 = lines(42);
+const L30 = lines(30), L44 = lines(42);
 export const Captions: React.FC<{ size: number; wide?: boolean }> = ({ size, wide }) => {
   const f = useCurrentFrame(), t = f / 30, l = (wide ? L44 : L30).find((q) => t >= q.s - 0.08 && t < q.e - 0.02); if (!l) return null;
   return <div style={{ fontFamily: CAP, fontWeight: 600, fontSize: size, lineHeight: 1.25, textAlign: 'center', whiteSpace: 'nowrap', textShadow: wide ? '0 2px 14px rgba(20,8,6,.9), 0 0 4px rgba(20,8,6,.9)' : 'none' }}>

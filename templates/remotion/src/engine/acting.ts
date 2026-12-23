@@ -52,6 +52,17 @@ export const G: Record<string, P> = {
   chin: { rhx: 26, rhy: -512 }, chest: { rhx: 10, rhy: -430 }, open: { lhx: -140, lhy: -400, rhx: 140, rhy: -400 }, shrug: { lhx: -140, lhy: -410, rhx: 140, rhy: -410, shrug: 1.4 },
   pointR: { rhx: 196, rhy: -455 }, pointL: { lhx: -196, lhy: -455 }, up: { rhx: 96, rhy: -640 }, head: { rhx: 62, rhy: -640 }, fold: { lhx: 6, lhy: -392, rhx: -8, rhy: -404 }, call: { lhx: -46, lhy: -548, rhx: 46, rhy: -548 },
 };
+// Poses that go wrong when made by hand. dir 1 = the person faces right, -1 = left. Each uses the NEAR arm (facing right that is
+// the left hand, lhx): the far arm goes behind the body once `body` passes about 15 degrees. Spread them last, after the face.
+const near = (dir: number, x: number, y: number, w?: number): P => (dir > 0 ? { lhx: x, lhy: y, ...(w === undefined ? {} : { lw: w }) } : { rhx: -x, rhy: y, ...(w === undefined ? {} : { rw: -w }) });
+/** carrying a thing in front of the chest. w = its width, y = its foot. Draw it as a child of the person at x 0, foot at y; hands flat */
+export const carry = (dir = 1, w = 100, y = -334): P => ({ body: 12 * dir, yaw: 24 * dir, lhx: -w * 0.5 - 14, rhx: w * 0.5 + 14, lhy: y - 32, rhy: y - 32 });
+/** a cough, a gasp, a yawn: hand in front of the mouth (fist or flat) */
+export const toMouth = (dir = 1): P => ({ body: 14 * dir, yaw: 20 * dir, ...near(dir, -8, -516) });
+/** quiet, please: finger on the lips (hand `point`) */
+export const toLips = (dir = 1): P => ({ body: 10 * dir, yaw: 14 * dir, ...near(dir, 4, -492, -58) });
+/** oh no: palm on the forehead (hand `flat`), eyes nearly shut */
+export const toBrow = (dir = 1): P => ({ body: 24 * dir, yaw: 30 * dir, pitch: 0.4, lids: 0.75, ...near(dir, -40, -572, 34) });
 /** a body that talks: the hands beat in turn, the weight moves from foot to foot, the shoulders and the head follow.
     A hand planted on the hip (G.hips, lw / rw set) stays there. */
 export const beats = (f: number, base: P, seed = 1, amp = 1): P => {

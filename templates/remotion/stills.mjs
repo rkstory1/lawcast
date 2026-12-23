@@ -13,7 +13,7 @@ const composition = await selectComposition({ serveUrl, id, inputProps, ...bx })
 let n = 0;
 for (const t of ts) {
   const frame = Math.round(+t * 30); if (frame >= composition.durationInFrames) continue;
-  try { await renderStill({ composition, serveUrl, inputProps, frame, output: `${out}/t${(+t).toFixed(1).padStart(7, '0')}${png ? `-${inputProps.layers}.png` : '.jpg'}`, ...(png ? { imageFormat: 'png' } : { imageFormat: 'jpeg', jpegQuality: 85 }), scale: +scale, ...bx }); n++; }
+  try { await renderStill({ composition, serveUrl, inputProps, frame, output: `${out}/t${(+t).toFixed(2).padStart(8, '0')}${png ? `-${inputProps.layers}.png` : '.jpg'}`, ...(png ? { imageFormat: 'png' } : { imageFormat: 'jpeg', jpegQuality: 85 }), scale: +scale, ...bx }); n++; }
   catch (e) { console.log('ERR', t, String(e.message).split('\n')[0].slice(0, 200)); }
 }
 console.log('stills', n);
