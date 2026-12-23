@@ -13,6 +13,8 @@ const ScaleCtx = createContext(1);            // screen pixels per local unit, s
 export const useStage = () => useContext(StageCtx);
 export const useScale = () => useContext(ScaleCtx);
 /** width of the main ink line in local units */
+/** draw a small prop big (a close-up) without its ink lines getting fat */
+export const Big: React.FC<{ x?: number; y?: number; s: number; r?: number; children: React.ReactNode }> = ({ x = 0, y = 0, s, r = 0, children }) => { const z = useContext(ScaleCtx); return <ScaleCtx.Provider value={z * Math.pow(s, 2)}><g transform={`translate(${x},${y}) rotate(${r}) scale(${s})`}>{children}</g></ScaleCtx.Provider>; };
 export const useInk = (px = 2.7) => { const z = useContext(ScaleCtx); return px * Math.pow(z, -0.46); };
 export const ScaleBy: React.FC<{ k: number; children: React.ReactNode }> = ({ k, children }) => <ScaleCtx.Provider value={useContext(ScaleCtx) * k}>{children}</ScaleCtx.Provider>;
 

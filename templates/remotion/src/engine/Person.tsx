@@ -87,12 +87,16 @@ export const Person: React.FC<PersonProps> = ({ look, pose, x = 0, y = 0, s = 1,
       <path d={stroke([along(T, te - 0.2, -0.95), along(T, te - 0.13, -0.5), along(T, te - 0.1, -0.1)], lw * 0.7, { a: 0.5, b: 0 })} opacity={0.65} />
     </g>;
   };
-  const Arm = ({ a }: { a: ReturnType<typeof armOf> }) => {
+  // a raised arm folds back over itself: the upper sleeve first, then (over the shawl) the forearm and the hand
+  const raised = (a: ReturnType<typeof armOf>) => sleeve !== 'short' && a.h[1] < a.e[1] - 26;
+  const Arm = ({ a, part = 'all' }: { a: ReturnType<typeof armOf>; part?: 'all' | 'up' | 'fore' }) => {
     const kind = a.sd < 0 ? handL : handR, hold = a.sd < 0 ? holdL : holdR, turn = a.sd < 0 ? p.lw : p.rw;
-    const skinT = tube([a.s, a.e, a.h], (q) => (q < 0.5 ? lerp(20, 15.5, q * 2) : q < 0.68 ? lerp(15.5, 16, (q - 0.5) / 0.18) : lerp(16, 9.6, (q - 0.68) / 0.32)) * ar, { capA: false, capB: false });
+    const skinT = part === 'fore' ? tube([a.e, [lerp(a.e[0], a.h[0], 0.5), lerp(a.e[1], a.h[1], 0.5)], a.h], (q) => lerp(16.2, 9.6, q) * ar, { capA: false, capB: false }) : tube([a.s, a.e, a.h], (q) => (q < 0.5 ? lerp(20, 15.5, q * 2) : q < 0.68 ? lerp(15.5, 16, (q - 0.5) / 0.18) : lerp(16, 9.6, (q - 0.68) / 0.32)) * ar, { capA: false, capB: false });
     const R = (q: number, k: number, f: number) => (lerp(24.5, 20, Math.min(1, q * k)) + f) * ar;
     const mid: V = [lerp(a.s[0], a.e[0], 0.7), lerp(a.s[1], a.e[1], 0.7)], fore: V = [lerp(a.e[0], a.h[0], 0.2), lerp(a.e[1], a.h[1], 0.2)], wr: V = [lerp(a.e[0], a.h[0], 0.93), lerp(a.e[1], a.h[1], 0.93)];
-    const T = sleeve === 'short' ? tube([a.s, [lerp(a.s[0], a.e[0], 0.35), lerp(a.s[1], a.e[1], 0.35)], mid], (q) => R(q, 0.9, q * 1.5), { capA: true, capB: false })
+    if (part === 'up') { const m: V = [lerp(a.s[0], a.e[0], 0.5), lerp(a.s[1], a.e[1], 0.5)], T = tube([a.s, m, a.e], (q) => lerp(24.5, sleeve === 'long' ? 20 : 20.5, q) * ar, { capA: true, capB: true }); return <g>{cloth(T, a.sd === shX ? mix(tc, td, 0.34) : tc, td, [0.3, 0], a.sd)}<path d={stroke(T.all.slice(T.L.length - 2, T.all.length - T.R.length + 2), lw * 1.25, { a: 0.9, b: 0.9, smoothIt: false })} fill={ink} />{detail > 0.4 && <path d={stroke([along(T, 0.3, 0.95), along(T, 0.42, 0.45), along(T, 0.55, 0.25)], lw * 0.75, { a: 0.5, b: 0 })} fill={ink} opacity={0.75} />}</g>; }
+    const only = part === 'fore', e1: V = [lerp(a.e[0], a.h[0], 0.02), lerp(a.e[1], a.h[1], 0.02)], half: V = [lerp(a.e[0], a.h[0], 0.5), lerp(a.e[1], a.h[1], 0.5)];
+    const T = only ? (sleeve === 'rolled' ? tube([e1, [lerp(a.e[0], a.h[0], 0.12), lerp(a.e[1], a.h[1], 0.12)], fore], () => 20 * ar, { capB: false }) : tube([e1, half, wr], (q) => lerp(20.5, top === 'hoodie' ? 15 : 12.5, q) * ar, { capB: false })) : sleeve === 'short' ? tube([a.s, [lerp(a.s[0], a.e[0], 0.35), lerp(a.s[1], a.e[1], 0.35)], mid], (q) => R(q, 0.9, q * 1.5), { capA: true, capB: false })
       : sleeve === 'rolled' ? tube([a.s, a.e, fore], (q) => R(q, 1.3, 0), { capB: false })
       : tube([a.s, a.e, wr], (q) => (q < 0.5 ? lerp(25, top === 'hoodie' ? 23 : 20, q * 2) : lerp(top === 'hoodie' ? 23 : 20, top === 'hoodie' ? 15 : 12.5, (q - 0.5) * 2)) * ar, { capB: false });
     const cuff = sleeve === 'short' ? null : sleeve === 'rolled'
@@ -108,7 +112,7 @@ export const Person: React.FC<PersonProps> = ({ look, pose, x = 0, y = 0, s = 1,
       {look.watch && a.sd < 0 && sleeve !== 'long' && (() => { const w = tube([[lerp(a.e[0], a.h[0], 0.88), lerp(a.e[1], a.h[1], 0.88)], [lerp(a.e[0], a.h[0], 0.96), lerp(a.e[1], a.h[1], 0.96)]], () => 11.5 * ar, { k: 3, capA: false, capB: false }); return <path d={poly(w.all)} fill={tone('#4A2C1E')} stroke={ink} strokeWidth={lw * 0.8} />; })()}
       {look.bangle && [0.86, 0.91].map((q) => { const w = tube([[lerp(a.e[0], a.h[0], q), lerp(a.e[1], a.h[1], q)], [lerp(a.e[0], a.h[0], q + 0.03), lerp(a.e[1], a.h[1], q + 0.03)]], () => 11.6 * ar, { k: 3, capA: false, capB: false }); return <path key={q} d={poly(w.all)} fill={tone(look.bangle!)} stroke={ink} strokeWidth={lw * 0.6} />; })}
       {cloth(T, a.sd === shX ? mix(tc, td, 0.34) : tc, td, [sleeve === 'short' ? 0.3 : 0.17, 0], a.sd)}
-      {detail > 0.4 && sleeve !== 'short' && elbowFolds(a, T, sleeve === 'rolled' ? 0.82 : 0.53)}
+      {detail > 0.4 && !only && sleeve !== 'short' && elbowFolds(a, T, sleeve === 'rolled' ? 0.82 : 0.53)}
       {sleeve === 'short' && <path d={stroke([along(T, 1, -1), along(T, 1, 0), along(T, 1, 1)], lw * 1.2, { a: 0.9, b: 0.9 })} fill={ink} />}
       {sleeve === 'short' && detail > 0.4 && <path d={stroke([along(T, 0.9, -0.98), along(T, 0.9, 0), along(T, 0.9, 0.98)], lw * 0.6, { a: 0.9, b: 0.9 })} fill={ink} opacity={0.6} />}
       {cuff && <g><path d={poly(cuff.all)} fill={sleeve === 'rolled' ? mix(tc, '#FFE9BE', 0.14) : mix(tc, td, 0.3)} /><path d={shadeOf(cuff, 0)} fill={td} opacity={0.55} /><path d={contour(cuff.all, lw * 1.1, light)} fill={ink} />{sleeve === 'rolled' && detail > 0.4 && <path d={stroke([along(cuff, 0.45, -0.95), along(cuff, 0.55, 0), along(cuff, 0.4, 0.95)], lw * 0.75)} fill={ink} opacity={0.8} />}</g>}
@@ -143,7 +147,7 @@ export const Person: React.FC<PersonProps> = ({ look, pose, x = 0, y = 0, s = 1,
   };
 
   // ---- head and neck
-  const nk = bend([3 * Sn, -190]), hc0 = bend([12 * Sn, -255]), HS = 0.53 * (fem ? 0.97 : 1), hc: V = [hc0[0] + p.headX, hc0[1] + p.headY];
+  const nk = bend([3 * Sn, -190]), hc0 = bend([12 * Sn, -256]), HS = 0.58 * (fem ? 0.97 : 1), hc: V = [hc0[0] + p.headX, hc0[1] + p.headY];
   const tiltAll = p.tilt + lean * 0.35 + sw * 0.8;
   const nb = rot([hc[0] - Sn * 9 - Math.sin((p.yaw * Math.PI) / 180) * 5, hc[1] + 6], tiltAll, hc), neckT = tube([[nk[0], nk[1] + 14], nb], (q) => (fem ? 17.5 : 22.5) * (1 + 0.62 * Math.pow(1 - q, 4) - 0.08 * q), { capA: false, capB: false });
   const isBack = facing(0) < -0.15;
@@ -199,7 +203,7 @@ export const Person: React.FC<PersonProps> = ({ look, pose, x = 0, y = 0, s = 1,
       {[neckT.L, neckT.R].map((q, i) => <path key={i} d={stroke(q, lw * 1.1, { a: 0.7, b: 0.6, smoothIt: false })} fill={ink} />)}
       {detail > 0.5 && !isBack && <path d={stroke([[nb[0] + Math.sin((yawN * Math.PI) / 180) * 8 - 9, nb[1] + 8], [nk[0] - 5, nk[1] + 4]], lw * 0.7, { a: 0, b: 0.2 })} fill={skInk} opacity={0.6} />}
       {/* body */}
-      {[aL, aR].filter((a) => !behind(a)).map((a) => <path key={'rim' + a.sd} d={poly(tube([a.s, [lerp(a.s[0], a.e[0], 0.5), lerp(a.s[1], a.e[1], 0.5)]], () => (sleeve === 'long' ? 25 : 24.5) * ar + lw * 0.62, { capB: false }).all)} fill={ink} />)}
+      {[aL, aR].filter((a) => !behind(a)).map((a) => <path key={'rim' + a.sd} d={poly(tube([a.s, [lerp(a.s[0], a.e[0], 0.5), lerp(a.s[1], a.e[1], 0.5)]], (q) => lerp((sleeve === 'long' ? 25 : 24.5) * ar + lw * 0.62, 19 * ar, q * q), { capB: false }).all)} fill={ink} />)}
       <path d={poly(torso)} fill={tc} />
       <g clipPath={`url(#${id}t)`}>
         {details()}
@@ -225,8 +229,9 @@ export const Person: React.FC<PersonProps> = ({ look, pose, x = 0, y = 0, s = 1,
       <g transform={`translate(${hc[0].toFixed(2)},${hc[1].toFixed(2)}) rotate(${tiltAll.toFixed(2)} 0 30) scale(${HS})`}><Head look={look} pose={{ ...p, yaw: yawN }} frame={frame} lw={lw / HS} light={light} tone={tone} detail={detail} /></g>
       {shawl}
       {look.bag && !isBack && <path d={stroke(onS([[-50, -190, 7], [-10, -120, 7], [30, -50, 7], [72, 6, 6]]), 9, { a: 1, b: 1, vary: 0 })} fill={tone(look.bag)} stroke={ink} strokeWidth={lw * 0.8} />}
-      {[aL, aR].filter((a) => !behind(a)).sort((a, b) => a.z - b.z).map((a) => <Arm key={a.sd} a={a} />)}
+      {[aL, aR].filter((a) => !behind(a)).sort((a, b) => a.z - b.z).map((a) => <Arm key={a.sd} a={a} part={raised(a) ? 'up' : 'all'} />)}
       {look.shawl && !isBack && <><clipPath id={`${id}s`}><rect x={-140 + hx0} y={-560 + p.hipY} width={280} height={128} /></clipPath><g clipPath={`url(#${id}s)`}>{shawl}</g></>}
+      {[aL, aR].filter((a) => !behind(a) && raised(a)).sort((a, b) => a.z - b.z).map((a) => <Arm key={'f' + a.sd} a={a} part="fore" />)}
     </g>
   );
 };

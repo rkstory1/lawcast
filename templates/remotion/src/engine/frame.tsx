@@ -48,11 +48,11 @@ export const Frame: React.FC<{ conf: Conf; children: React.ReactNode }> = ({ con
 /** the light of a shot: one warm source, teal in the shade. x, y = where the light comes from, in % of the panel */
 export type Light = { x?: number; y?: number; r?: number; warm?: string; mid?: string; dark?: string; o?: number; glow?: number };
 export const LIGHTS: Record<string, Light> = {
-  day: { x: 22, y: 8, r: 130, warm: '#FFFBEE', mid: '#F6E0BE', dark: '#93A39A', glow: 0.13 },
-  shade: { x: 80, y: 6, r: 125, warm: '#FFF8E2', mid: '#EBD0AA', dark: '#7D9793', glow: 0.12 },
-  stall: { x: 46, y: 22, r: 105, warm: '#FFF8E0', mid: '#EDCDA2', dark: '#66827F', glow: 0.14 },
+  day: { x: 22, y: 8, r: 130, warm: '#FFFBEE', mid: '#F5E6CC', dark: '#8FA39E', glow: 0.13 },
+  shade: { x: 80, y: 6, r: 125, warm: '#FFF8E2', mid: '#EBD8BA', dark: '#7D9793', glow: 0.12 },
+  stall: { x: 46, y: 22, r: 105, warm: '#FFF8E0', mid: '#EDD3AE', dark: '#66827F', glow: 0.14 },
   dusk: { x: 12, y: 30, r: 125, warm: '#FFE6BE', mid: '#DBA684', dark: '#566F7E', glow: 0.16 },
-  dawn: { x: 74, y: 24, r: 130, warm: '#FFF9E6', mid: '#F8D6AC', dark: '#8AA0A6', glow: 0.18 },
+  dawn: { x: 74, y: 24, r: 130, warm: '#FFF9E6', mid: '#F6DDBE', dark: '#8AA0A6', glow: 0.18 },
   night: { x: 27, y: 48, r: 92, warm: '#FFF0C8', mid: '#C2967A', dark: '#36535F', glow: 0.16 },
 };
 /** one shot of the film: a camera, a place, a light. `wipe` slides the shot in instead of a hard cut. */
@@ -61,7 +61,7 @@ export const Shot: React.FC<{ cam: Cam; light?: string | Light; shake?: number; 
   return <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', isolation: 'isolate', clipPath: u < 1 ? `polygon(0 0, ${u * 120}% 0, ${u * 120 - 20}% 100%, 0 100%)` : undefined }}>
     <Stage W={W} H={H} cam={cam} shake={shake}>{children}</Stage>
     <div style={{ position: 'absolute', inset: 0, mixBlendMode: 'multiply', opacity: l.o ?? 1, background: `radial-gradient(circle at ${x}% ${y}%, ${l.warm} 0%, ${l.mid} ${r * 0.42 * k}%, ${l.dark} ${r * k}%)` }} />
-    <div style={{ position: 'absolute', inset: 0, mixBlendMode: 'soft-light', opacity: (l.glow ?? 0.2) * 2.1, background: `radial-gradient(circle at ${x}% ${y}%, #FFC24D 0%, rgba(255,170,60,.45) 34%, rgba(255,150,50,0) 74%)` }} />
+    <div style={{ position: 'absolute', inset: 0, mixBlendMode: 'soft-light', opacity: (l.glow ?? 0.2) * 1.55, background: `radial-gradient(circle at ${x}% ${y}%, #FFC24D 0%, rgba(255,170,60,.45) 34%, rgba(255,150,50,0) 74%)` }} />
     <Img src={staticFile('paint.png')} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, mixBlendMode: 'soft-light', opacity: 0.42 }} />
     <Img src={staticFile('grain.png')} style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, mixBlendMode: 'soft-light', opacity: 0.17 }} />
     <div style={{ position: 'absolute', inset: 0, mixBlendMode: 'multiply', background: 'radial-gradient(ellipse at 50% 46%, rgba(255,255,255,0) 56%, rgba(74,36,34,.36) 114%)' }} />

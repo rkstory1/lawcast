@@ -165,14 +165,14 @@ export const Head: React.FC<HeadProps> = ({ look, pose: p, frame, lw, light: lig
   const browW = (look.browK ?? 1) * (fem ? 0.68 : 1), browC = mix(hairC, ink, 0.4);
   const eye = (sd: number) => {
     const vis = Math.cos(th + (sd * 28 * Math.PI) / 180); if (vis < 0.2) return null;
-    const I = X(sd * 15, 6, 59), O = X(sd * 46, 1.5, 43), M = X(sd * 31, 3, 57);
-    const up = (fem ? 11.5 : 10) * wide, dn = (fem ? 6.4 : 6.2) * lerp(1, wide, 0.8) * (1 - 0.35 * clamp((p.smile ?? 0) - 0.3)), hw = Math.abs(O[0] - I[0]) / 2;
+    const I = X(sd * 13.5, 6.5, 59), O = X(sd * 48, 1.5, 42), M = X(sd * 31, 3, 57);
+    const up = (fem ? 14 : 13) * wide, dn = (fem ? 7.6 : 7.6) * lerp(1, wide, 0.8) * (1 - 0.35 * clamp((p.smile ?? 0) - 0.3)), hw = Math.abs(O[0] - I[0]) / 2;
     const lidY = (y: number) => lerp(y - up, y + dn * 0.7, lid);
     const U: V[] = [I, [lerp(I[0], M[0], 0.45), lidY(lerp(I[1], M[1], 0.45)) + up * 0.22 * (1 - lid)], [M[0], lidY(M[1])], [lerp(M[0], O[0], 0.6), lidY(lerp(M[1], O[1], 0.6)) + up * 0.18 * (1 - lid)], O];
     const Lw: V[] = [O, [lerp(M[0], O[0], 0.55), M[1] + dn * 0.86], [M[0], M[1] + dn], [lerp(I[0], M[0], 0.45), M[1] + dn * 0.82], I];
     const Us = curve(U, false, 5), Ls = curve(Lw, false, 5), shape = [...Us, ...Ls.slice(1)];
     const ir = (fem ? 9 : 8.4) * (0.75 + 0.25 * (p.pupil ?? 1)), rx = ir * clamp(hw / 15.5, 0.5, 1), gx = M[0] + (p.eyeX ?? 0) * flip * hw * 0.5 + S * 1.6, gy = M[1] - 1.2 + (p.eyeY ?? 0) * 5.2;
-    const bi = X(sd * 12, -19 - (p.browUp ?? 0) - (p.browIn ?? 0), 62), bm = X(sd * 31, -28 - (p.browUp ?? 0) - (p.browIn ?? 0) * 0.15, 56), bo = X(sd * 53, -20 - (p.browUp ?? 0) * 0.7 + (p.browIn ?? 0) * 0.4, 38);
+    const bi = X(sd * 12, -22 - (p.browUp ?? 0) - (p.browIn ?? 0), 62), bm = X(sd * 31, -31 - (p.browUp ?? 0) - (p.browIn ?? 0) * 0.15, 56), bo = X(sd * 53, -23 - (p.browUp ?? 0) * 0.7 + (p.browIn ?? 0) * 0.4, 38);
     const bw = 9.5 * browW;
     const bl: V[] = curve([[bi[0], bi[1] - bw * 0.35], [lerp(bi[0], bm[0], 0.6), lerp(bi[1], bm[1], 0.75) - bw * 0.52], [bm[0], bm[1] - bw * 0.34], bo, [bm[0], bm[1] + bw * 0.42], [lerp(bi[0], bm[0], 0.5), lerp(bi[1], bm[1], 0.5) + bw * 0.5], [bi[0], bi[1] + bw * 0.6]], true, 4);
     return <g key={sd}>
@@ -236,8 +236,8 @@ export const Head: React.FC<HeadProps> = ({ look, pose: p, frame, lw, light: lig
       </> : null}
       <path d={stroke(top, lw * 1.35, { a: 0.45, b: 0.35, smoothIt: false, seed: 5 })} fill={ink} />
       {detail > 0.4 && <path d={stroke([[lerp(l1[0], lb[0], 0.3), lb[1] + fat + 3.4], [lb[0], lb[1] + fat + 5], [lerp(lb[0], l2[0], 0.6), lb[1] + fat + 3.4]], lw * 0.85, { a: 0.1, b: 0.1 })} fill={skinInk} opacity={0.75} />}
-      {detail > 0.4 && Math.abs(sm) > 0.35 && <path d={stroke([[Lc[0] - 3, Lc[1] - 4 * Math.sign(sm)], [Lc[0] - 5, Lc[1] + 1], [Lc[0] - 2, Lc[1] + 5 * Math.sign(sm)]], lw * 0.8)} fill={skinInk} opacity={0.8} />}
-      {detail > 0.4 && (sm > 0.45 || age > 0.35) && [-1, 1].map((sd) => sd > 0 && yw > 52 ? null : <path key={sd} d={stroke([X(sd * 17, 45, 62), X(sd * (28 + sm * 3), 57, 56), X(sd * (31 + sm * 3), 70, 50)].map((v) => clampX(v)), lw * 0.8, { a: 0.1, b: 0.05 })} fill={skinInk} opacity={clamp(0.25 + age * 0.5 + sm * 0.3)} />)}
+      {detail > 0.4 && Math.abs(sm) > (fem && age < 0.3 ? 0.9 : 0.35) && <path d={stroke([[Lc[0] - 3, Lc[1] - 4 * Math.sign(sm)], [Lc[0] - 5, Lc[1] + 1], [Lc[0] - 2, Lc[1] + 5 * Math.sign(sm)]], lw * 0.8)} fill={skinInk} opacity={0.8} />}
+      {detail > 0.4 && ((sm > 0.45 && !(fem && age < 0.3)) || age > 0.35) && [-1, 1].map((sd) => sd > 0 && yw > 52 ? null : <path key={sd} d={stroke([X(sd * 17, 45, 62), X(sd * (28 + sm * 3), 57, 56), X(sd * (31 + sm * 3), 70, 50)].map((v) => clampX(v)), lw * 0.8, { a: 0.1, b: 0.05 })} fill={skinInk} opacity={clamp((age < 0.3 ? 0.1 : 0.25) + age * 0.5 + sm * 0.3)} />)}
     </g>;
   };
   const stache = () => { return <g><path d={smooth([X(-3, 50, 76), X(-16, 51, 68), X(-29, 61 - sm * 2, 56), X(-33, 69 - sm * 4, 50), X(-20, 65 - sm * 2, 64), X(0, 61, 76), X(20, 65 - sm * 2, 64), X(33, 69 - sm * 4, 50), X(29, 61 - sm * 2, 56), X(16, 51, 68), X(3, 50, 76)], true)} fill={hairC} stroke={ink} strokeWidth={lw * 0.7} strokeLinejoin="round" />{detail > 0.4 && [-24, -16, -8, 8, 16, 24].filter((x) => Z(x, 64) > 12).map((x) => <path key={x} d={stroke([X(x * 0.7, 52, 72), X(x, 58, 66), X(x * 1.15, 63, 60)], lw * 0.7)} fill={x % 16 ? mix(hairC, '#C98656', 0.35) : mix(hairC, '#120605', 0.5)} />)}</g>; };
@@ -271,8 +271,8 @@ export const Head: React.FC<HeadProps> = ({ look, pose: p, frame, lw, light: lig
           {look.beard === 'stubble' && <g><path d={beardPath()} fill={mix(hairC, skin, 0.35)} opacity={0.3} filter={`url(#${id}b)`} />{detail > 0.6 && Array.from({ length: 120 }, (_, n) => { const a = rnd(n * 3.1 + seed), b = rnd(n * 5.7 + seed), v = X(lerp(-58, 58, a), lerp(60, 98, b) - (Math.abs(a - 0.5) > 0.32 ? 16 : 0), 50 - Math.abs(a - 0.5) * 50); return <path key={n} d={`M${v[0].toFixed(1)},${v[1].toFixed(1)}l${(a - 0.5).toFixed(2)},3`} stroke={hairC} strokeWidth={lw * 0.3} opacity={0.3} />; })}</g>}
           {look.beard === 'full' && <><path d={beardPath()} fill={hairC} />{detail > 0.4 && Array.from({ length: 26 }, (_, n) => { const a = n / 25, x = lerp(-62, 62, a), y0 = lerp(48, 74, 1 - Math.abs(a - 0.5) * 2) + rnd(n) * 8, z = 54 - Math.abs(a - 0.5) * 60; return Z(x, z) > 0 ? <path key={n} d={stroke([X(x, y0, z), X(x * 0.96, y0 + 10, z), X(x * 0.88, y0 + 20 + rnd(n + 3) * 6, z - 4)], lw * 0.8)} fill={n % 3 ? mix(hairC, '#120605', 0.5) : mix(hairC, '#C98656', 0.35)} /> : null; })}</>}
           {look.beard === 'goatee' && <path d={smooth([X(-15, 80, 64), X(0, 77, 72), X(15, 80, 64), X(13, 96, 58), X(0, 104, 58), X(-13, 96, 58)], true)} fill={hairC} />}
-          {detail > 0.4 && (age > 0.4 || (p.browUp ?? 0) > 5) && [0, 1, 2].slice(0, age > 0.7 ? 3 : 2).map((n) => <path key={n} d={stroke([X(-30 + n * 4, -37 - n * 8 - (p.browUp ?? 0) * 0.4, 52), X(-8, -40 - n * 8 - (p.browUp ?? 0) * 0.6, 62), X(12, -39 - n * 8 - (p.browUp ?? 0) * 0.6, 62), X(32 - n * 4, -36 - n * 8 - (p.browUp ?? 0) * 0.4, 52)], lw * 0.75, { seed: n + 2, a: 0.05, b: 0.05 })} fill={skinInk} opacity={0.55} />)}
-          {detail > 0.4 && (p.browIn ?? 0) < -3 && [-1, 1].map((sd) => <path key={sd} d={stroke([X(sd * 5, -26, 65), X(sd * 4, -14, 65)], lw * 0.9)} fill={skinInk} opacity={0.8} />)}
+          {detail > 0.4 && (age > 0.4 || (p.browUp ?? 0) > (fem && age < 0.4 ? 9 : 6)) && [0, 1, 2].slice(0, age > 0.7 ? 3 : 2).map((n) => <path key={n} d={stroke([X(-30 + n * 4, -37 - n * 8 - (p.browUp ?? 0) * 0.4, 52), X(-8, -40 - n * 8 - (p.browUp ?? 0) * 0.6, 62), X(12, -39 - n * 8 - (p.browUp ?? 0) * 0.6, 62), X(32 - n * 4, -36 - n * 8 - (p.browUp ?? 0) * 0.4, 52)], lw * 0.75, { seed: n + 2, a: 0.05, b: 0.05 })} fill={skinInk} opacity={0.55} />)}
+          {detail > 0.4 && (p.browIn ?? 0) < (age < 0.3 ? -5 : -3) && [-1, 1].map((sd) => <path key={sd} d={stroke([X(sd * 5, -26, 65), X(sd * 4, -14, 65)], lw * 0.9)} fill={skinInk} opacity={0.8} />)}
         </g>
         <path d={stroke(jaw, lw * 1.35, { a: 0.6, b: 0.5, seed, smoothIt: false })} fill={ink} />
         {nose()}

@@ -19,6 +19,7 @@ blocks = re.findall(r'### (\d+) [^\n]*\n```\n(.*?)\n```', s, re.S)
 if not blocks: raise SystemExit('script.md: every part needs "### NN Title" and a fenced block under it')
 parts = [(int(n), re.sub(r'\[[a-z ]+\]\s*', '', b).split()) for n, b in blocks]
 cfg = json.load(open('project.json'))
+json.dump({k: cfg[k] for k in ('title', 'handle', 'yellow', 'captions') if k in cfg}, open('remotion/src/conf.json', 'w'), indent=1)   # the title and handle on screen
 INTRO, TAIL = cfg.get('intro', 0.15), cfg.get('tail', 1.4)
 os.makedirs('voice', exist_ok=True)
 ins = sum((['-i', f] for f in files), [])
