@@ -5,6 +5,7 @@ import { EMO, G, beats, blend, chat, nod, say, shake, sit, walk, walkZ } from '.
 import { CAST, crowd } from '../engine/cast';
 import { Book, Coin, Cross, Notebook, Pen, Reach, Roster, Table, drop, penWrist } from '../engine/closeups';
 import { E, clamp, kf, kfPose, lerp, mix, noise, pop, ramp, rnd } from '../engine/core';
+import { Notes } from '../engine/shop';
 import { Ln, Q3, R, Sh, dark, lite } from '../engine/draw';
 import { Person } from '../engine/Person';
 import { Film, Who, mv, take } from '../engine/film';
@@ -58,10 +59,10 @@ const S10 = take(({ f, u, t }) => <Shot cam={mv({ x: -60, y: -570, z: -270 }, { 
 // ---- 4. a neighbour offers more
 const S11 = take(({ f, u }) => <Shot cam={mv({ x: 40, y: -540, z: -560 }, { x: 0, z: -470 }, u)} light="shade"><Alley frame={f}><Passer f={f} n={3} x={-500} z={620} /><Folk f={f} list={[[25, 420, 820, -30]]} />
   <Who look={owner} x={150} z={40} frame={f} pose={{ ...EMO.curious, yaw: -40, body: -28, ...G.clasp, ...nod(f, 26, 3) }} /><Who look={rival} x={-150} z={20} frame={f} pose={beats(f, { ...EMO.sly, yaw: 46, body: 34, lean: 7, ...chat(f, 9), lhx: -40, lhy: -430, rhx: 110, rhy: -440 }, 4)} handR="present" /></Alley></Shot>);
-const Cash = <g transform="translate(6,-2) rotate(-8)">{[0, 1, 2].map((i) => <g key={i} transform={`translate(${i * 5},${-i * 5}) rotate(${i * 4})`}><Sh p={[[-34, -17], [34, -17], [34, 17], [-34, 17]]} c={i % 2 ? '#8FA070' : '#A3B07E'} amp={0.3} /><circle r={9} fill="#D8D5A4" stroke={INK} strokeWidth={0.9} /></g>)}</g>;
+const Cash = <Notes held n={6} s={1.05} />;
 const S12 = take(({ f, u }) => <Shot cam={mv({ x: 60, y: -510, z: -420 }, { z: -370 }, u)} light="shade"><Alley frame={f}>
   <Who look={arman} x={-20} z={520} frame={f} tone={haze(0.12)} pose={{ ...EMO.shocked, yaw: 10, ...G.rest }} />
-  <Who look={owner} x={210} z={40} frame={f} pose={kfPose(f, [[0, { ...EMO.curious, yaw: -44, body: -30, ...G.clasp, eyeY: 0.6 }], [18, { ...EMO.shocked, open: 0.25, browUp: 9 }], [30, { ...EMO.happy, open: 0.1 }]])} /><Who look={rival} x={-90} z={0} frame={f} pose={kfPose(f, [[0, { ...EMO.sly, yaw: 48, body: 40, lhx: -60, lhy: -300, rhx: 60, rhy: -380 }], [14, { rhx: 158, rhy: -452 }, E.back], [40, { rhy: -458 }]])} handR="grip" holdR={Cash} /></Alley></Shot>);
+  <Who look={owner} x={210} z={40} frame={f} pose={kfPose(f, [[0, { ...EMO.curious, yaw: -44, body: -30, ...G.clasp, eyeY: 0.6 }], [18, { ...EMO.shocked, open: 0.25, browUp: 9 }], [30, { ...EMO.happy, open: 0.1 }]])} /><Who look={rival} x={-90} z={0} frame={f} pose={kfPose(f, [[0, { ...EMO.sly, yaw: 48, body: 40, lhx: -60, lhy: -300, rhx: 60, rhy: -380 }], [14, { rhx: 158, rhy: -452 }, E.back], [40, { rhy: -458 }]])} handR="cash" holdR={Cash} /></Alley></Shot>);
 
 // ---- 5. everyone has advice
 const back = (look: any, n: number, x: number, z: number, y: number, f: number) => <Who look={look} x={x} y={y} z={z} frame={f + n * 9} blur={2.5} shadow={false} tone={(c) => dark(c, 0.35)} pose={{ body: 180, yaw: 180 + Math.sin(f / 13 + n) * 14, headY: Math.sin(f / 7 + n) * 3 }} />;

@@ -13,7 +13,8 @@ const S05 = take(({ f, t, u, at, len }) =>          // f frame in the shot, t fi
 ```
 
 - **Who** = a `Person` standing at x, z. Props: `look pose handL handR holdL holdR detail tone blur`. Hands: relax open point
-  fist grip flat spread pen thumb present pinch. `tone` washes far people into the air colour.
+  fist grip flat spread pen thumb present pinch cash. **Paper money is always `cash`**, never `grip` (that is for cups): the thumb
+  lies on the notes and they fan out from under it: `handR="cash" holdR={<Notes held n={5} />}`, also in a `Reach` close-up. `tone` washes far people into the air colour.
 - **Pose numbers:** `yaw` head and `body` in degrees (0 front, 90 side, 180 back), `pitch` 0..1 (looking down), `tilt lean`
   degrees, `lhx lhy rhx rhy` hands and `lfx lfy rfx rfy` feet measured from the ground between the feet,
   `hipX hipY shrug headX headY`, face: `smile open round lids wide browUp browIn eyeX eyeY blush tear`.
@@ -32,7 +33,7 @@ const S05 = take(({ f, t, u, at, len }) =>          // f frame in the shot, t fi
   the forehead, hand `flat`. See them all: `node stills.mjs HandTest 1 out/test 0.5`.
 - **shop.tsx, a place for any story:** `Shop` (inside: `top` on the counter, `onWall`, `back`, `door` and `bell` 0..1, `wall` colour,
   `stock` jars books boxes cloth clocks), `ShopFront` (the street outside: `sign` text, `stock` in the window, `hang`, `mood`),
-  `Notes n v kind` in a hand, `Coins`, `CashBox open`, `Dial`, `TableClock`, `TallClock`, `WallClock`, `Alarm ring`, `Stock` a shelf.
+  `Notes held n v kind` in a `cash` hand (without `held` they lie flat on a table), `Coins`, `CashBox open`, `Dial`, `TableClock`, `TallClock`, `WallClock`, `Alarm ring`, `Stock` a shelf.
   In `Shop` people stand at x -215 and 215, z 40, on both sides of the counter; its top is y -246. Sheet: `ShopTest` at 0.5 and 1.5.
 - **sets.tsx:** `Street` (tea stall left, shop with a shutter right: `stall sign shutter poster shopLit mood`; `stall` and `sign` are the words on the two boards), `Alley`, `Stall`
   (behind the counter), `Room` (a desk at night). `mood`: day dawn dusk night.

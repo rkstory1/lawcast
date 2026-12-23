@@ -50,6 +50,8 @@
   at `HairTest`: its green background shows a hole at once.
 - A thing carried by a person is a child of the person, or it slides away from the hands when they walk.
 - The hero clock and the wall clocks need a time each. Notes, clocks and cups must also be in the next shot: check who holds what.
+- Money in a `grip` hand looked pasted behind a fist (Rahat spotted it). The `cash` hand fixed it: fingers behind, thumb on top, the
+  fan pivots under the thumb. When a hand puts notes down, end its move so the notes land where the next frame shows them.
 - A long hold needs a second action halfway: the eyes drop, a hand opens, a clock ticks.
 - A thing that shakes fast (alarm, bell) counts as a flash. `Alarm` in shop.tsx has a speed that passes; copy it.
 - Raise shop signs above the heads: check a wide shot with people in it before writing the rest.
