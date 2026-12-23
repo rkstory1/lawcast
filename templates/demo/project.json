@@ -1,0 +1,2 @@
+{ "slug": "lawcast-demo", "title": "Conceal your *intentions*", "handle": "@yourchannel", "format": "short", "target_seconds": 72, "wpm": 160, "tail": 1.6,
+ "voice": {"provider": "elevenlabs", "voice_id": "JBFqnCBsd6RMkjVDRZzb", "model": "eleven_v4"}, "music": "", "music_lufs": -23, "beds": [], "sfx": [] }
