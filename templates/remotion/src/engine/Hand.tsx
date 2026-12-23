@@ -18,7 +18,7 @@ const H: Record<HandKind, Def> = {
   fist: { f: [{ a: 32, c: [92, 78], k: 0.86 }, { a: 36, c: [92, 78], k: 0.86 }, { a: 40, c: [92, 76], k: 0.82 }, { a: 44, c: [90, 72], k: 0.8 }], t: { a: 24, c: [34] } },
   grip: { f: [{ a: 4, c: [44, 48] }, { a: 9, c: [46, 50] }, { a: 14, c: [48, 50] }, { a: 20, c: [50, 48] }], t: { a: -34, c: [44] } },
   pinch: { f: [{ a: -26, c: [26, 22] }, { a: 38, c: [84, 70], k: 0.86 }, { a: 42, c: [86, 72], k: 0.82 }, { a: 46, c: [86, 70], k: 0.8 }], t: { a: -44, c: [-4] } },
-  pen: { f: [{ a: 20, c: [38, 26] }, { a: 30, c: [44, 34] }, { a: 40, c: [58, 50] }, { a: 48, c: [64, 52] }], t: { a: 8, c: [20] } },
+  pen: { f: [{ a: 20, c: [12, 8], k: 1.2 }, { a: 30, c: [26, 18], k: 1.04 }, { a: 44, c: [86, 74], k: 0.86 }, { a: 50, c: [84, 70], k: 0.8 }], t: { a: -15, c: [20], k: 1.22 } },
 };
 const BASE: V[] = [[34, -10.5], [36.5, -3.6], [35.5, 3.8], [31.5, 10.6]], LEN = [28, 31, 29, 22.5], RAD = [5, 5.2, 5, 4.4];
 const chain = (b: V, a0: number, c: number[], len: number, split: number[]): V[] => { let a = (a0 * Math.PI) / 180; const out: V[] = [b]; split.forEach((k, i) => { if (i) a += ((c[i - 1] ?? 0) * Math.PI) / 180; const p = out[out.length - 1]; out.push([p[0] + Math.cos(a) * len * k, p[1] + Math.sin(a) * len * k]); }); return out; };
@@ -26,16 +26,17 @@ const chain = (b: V, a0: number, c: number[], len: number, split: number[]): V[]
 /** what the hand holds: upright whatever the arm does (a cup stays level), except a pen, which follows the fingers */
 export const Hand: React.FC<{ kind: HandKind; skin: string; ink: string; lw: number; ang: number; flip?: boolean; s?: number; hold?: React.ReactNode; shade?: string; wiggle?: number; back?: boolean; nails?: string }> = ({ kind, skin, ink, lw, ang, flip, s = 1, hold, shade, wiggle = 0, back, nails }) => {
   if (hold && kind !== 'pen') hold = <g transform={`translate(33,2) scale(${1 / s},${(flip ? -1 : 1) / s}) rotate(${-ang})`}>{hold}</g>;
-  const d = H[kind], sh = shade || mix(skin, '#6B2420', 0.32), w = lw / s;
+  if (kind === 'pen') wiggle = 0;   // a gripped pencil does not slip
+  const d = H[kind], sh = shade || mix(skin, '#552A44', 0.32), w = lw / s;
   const fing = d.f.map((f, i) => tube(chain(BASE[i], f.a + wiggle * (i - 1.5) * 1.6, f.c.map((v) => v + wiggle * 3), LEN[i] * (f.k ?? 1), [0.44, 0.3, 0.26]), (t) => RAD[i] * (t < 0.12 ? 1.02 : 1.04 - 0.2 * t), { k: 4, round: 0.3 }));
-  const th = tube(chain([9, -9], d.t.a - wiggle * 2, d.t.c, 36, [0.52, 0.48]), (t) => 6.6 - 1.6 * t + (t < 0.3 ? 0.8 : 0), { k: 5, round: 0.3 });
+  const th = tube(chain([9, -9], d.t.a - wiggle * 2, d.t.c, 36 * (d.t.k ?? 1), [0.52, 0.48]), (t) => 6.6 - 1.6 * t + (t < 0.3 ? 0.8 : 0), { k: 5, round: 0.3 });
   const palm = curve([[-9, -7], [4, -10.5], [18, -14.5], [33, -15.5], [38, -6], [38, 5], [33, 14.5], [20, 15], [6, 11], [-9, 7]], true, 4);
-  const palmInk = (pts: V[], a = 0.4, b = 0.1) => <path d={stroke(pts, w * 1.1, { a, b })} fill={ink} />;
+  const palmInk = (pts: V[], a = 0.4, b = 0.1) => <path d={stroke(pts, w * 1.1, { a, b })} className="ln" fill={ink} />;
   const finger = (T: any, i: number, folded: boolean) => (
     <g key={i}>
       <path d={poly(T.all)} fill={i % 2 ? mix(skin, sh, 0.16) : skin} />
-      <path d={poly([...T.C.slice(folded ? 2 : 1), ...T.L.slice(-Math.max(3, T.L.length - 2)).reverse()])} fill={sh} opacity={0.42} />
-      <path d={stroke([...T.L.slice(folded ? 0 : 1), ...T.all.slice(T.L.length, T.L.length + 9), ...T.R.slice(folded ? 0 : 1).reverse()], w * 1.05, { a: 0.1, b: 0.1, smoothIt: false, seed: i })} fill={ink} />
+      <path d={poly([...T.C.slice(folded ? 2 : 1), ...T.L.slice(-Math.max(3, T.L.length - 2)).reverse()])} className="sh" fill={sh} opacity={0.42} />
+      <path d={stroke([...T.L.slice(folded ? 0 : 1), ...T.all.slice(T.L.length, T.L.length + 9), ...T.R.slice(folded ? 0 : 1).reverse()], w * 1.05, { a: 0.1, b: 0.1, smoothIt: false, seed: i })} className="ln" fill={ink} />
       {nails && !folded && !back && (() => { const n = T.C.length - 2, p = T.C[n], q = T.C[n - 1], a = (Math.atan2(p[1] - q[1], p[0] - q[0]) * 180) / Math.PI; return <ellipse cx={p[0]} cy={p[1]} rx={3} ry={2.2} transform={`rotate(${a} ${p[0]} ${p[1]})`} fill={nails} opacity={0.7} />; })()}
     </g>);
   const folded = (i: number) => (d.f[i].c[0] ?? 0) > 60;
@@ -43,17 +44,19 @@ export const Hand: React.FC<{ kind: HandKind; skin: string; ink: string; lw: num
   return (
     <g transform={`rotate(${ang}) scale(${s},${flip ? -s : s})`}>
       {kind === 'grip' && hold && <><path d={poly(palm)} fill={skin} />{palmInk([[-4, 8.6], [7, 11.4], [20, 15], [32, 14.5]])}{palmInk([[-4, -8.8], [6, -11], [18, -14.5], [32, -15.5]])}{hold}</>}
-      {kind !== 'grip' && hold && <g>{hold}</g>}
-      {order.filter((i) => !folded(i)).map((i) => finger(fing[i], i, false))}
+      {kind !== 'grip' && kind !== 'pen' && hold && <g>{hold}</g>}
+      {order.filter((i) => !folded(i) && !(kind === 'pen' && i === 0)).map((i) => finger(fing[i], i, false))}
       {!(kind === 'grip' && hold) && <><path d={poly(palm)} fill={skin} />
-        <path d={poly(curve([[-4, 3], [12, 5], [30, 7], [36, 8], [33, 14.5], [20, 15], [6, 11], [-9, 7]], true, 3))} fill={sh} opacity={0.45} />
+        <path d={poly(curve([[-4, 3], [12, 5], [30, 7], [36, 8], [33, 14.5], [20, 15], [6, 11], [-9, 7]], true, 3))} className="sh" fill={sh} opacity={0.45} />
         {palmInk([[-4, 8.6], [7, 11.4], [20, 15], [33, 14.5]])}{palmInk([[14, -13.5], [24, -15.5], [33, -15.8]], 0.1, 0.1)}{palmInk([[-4, -8.8], [2, -10], [7, -11.6]], 0.4, 0.1)}</>}
-      {!back && (kind === 'open' || kind === 'spread' || kind === 'present') && <><path d={stroke([[9, 1], [19, 5], [30, 3]], w * 0.7, { a: 0, b: 0 })} fill={ink} opacity={0.6} /><path d={stroke([[12, -7], [18, -1], [17, 7]], w * 0.7, { a: 0, b: 0 })} fill={ink} opacity={0.6} /></>}
-      {back && !folded(1) && [0, 1, 2].map((i) => <path key={i} d={stroke([[31, -7 + i * 7], [35, -6 + i * 7]], w * 0.8)} fill={ink} opacity={0.6} />)}
+      {!back && (kind === 'open' || kind === 'spread' || kind === 'present') && <><path d={stroke([[9, 1], [19, 5], [30, 3]], w * 0.7, { a: 0, b: 0 })} className="ln" fill={ink} opacity={0.6} /><path d={stroke([[12, -7], [18, -1], [17, 7]], w * 0.7, { a: 0, b: 0 })} className="ln" fill={ink} opacity={0.6} /></>}
+      {back && !folded(1) && [0, 1, 2].map((i) => <path key={i} d={stroke([[31, -7 + i * 7], [35, -6 + i * 7]], w * 0.8)} className="ln" fill={ink} opacity={0.6} />)}
       {order.filter(folded).map((i) => finger(fing[i], i, true))}
+      {/* a pencil lies over the middle finger; the index finger and the thumb close on it from above */}
+      {kind === 'pen' && <>{hold}{finger(fing[0], 0, false)}</>}
       <path d={poly(th.all)} fill={skin} />
-      <path d={poly([...th.C, ...th.L.slice().reverse()])} fill={sh} opacity={0.4} />
-      <path d={stroke([...th.L, ...th.all.slice(th.L.length, th.L.length + 9), ...th.R.slice(2).reverse()], w * 1.05, { a: 0.1, b: 0.15, smoothIt: false })} fill={ink} />
+      <path d={poly([...th.C, ...th.L.slice().reverse()])} className="sh" fill={sh} opacity={0.4} />
+      <path d={stroke([...th.L, ...th.all.slice(th.L.length, th.L.length + 9), ...th.R.slice(2).reverse()], w * 1.05, { a: 0.1, b: 0.15, smoothIt: false })} className="ln" fill={ink} />
     </g>
   );
 };

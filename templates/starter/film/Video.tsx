@@ -18,4 +18,4 @@ export const LIST: any[] = [
   // [S03, ps(2)],            the third starts with part 2
 ];
 void ps;
-export const Video: React.FC = () => <Frame conf={conf as any}><Film list={LIST} /></Frame>;
+export const Video: React.FC<{ layers?: number; clean?: boolean }> = (p) => <Frame conf={conf as any} {...p}><Film list={LIST} /></Frame>;

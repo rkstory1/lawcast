@@ -31,3 +31,13 @@
 - Beside the reference, our first crowd was six people and a flat street. What fixed it: three rows of people, two blurred
   heads in front, someone pointing, leaves drawn as leaves, and small shops, papers, pipes and bricks along the lane.
 - `shake` over 2 makes the flash check report a false hit, and looks nervous.
+
+## From the polish pass
+- Hand on hip: the elbow may not go higher than the ribs, or the shoulder turns into a wing. `ik` holds it down now.
+- `beats` and `nod` used to slide a planted hand off the hip. A hand with its wrist set (`lw`, `rw`) stays put now.
+- Folded arms need both hands seen: the far arm is drawn in front of the chest when its hand works there.
+- Sadness is in the lids and the lower lip more than the mouth corners: `EMO.sad` lowers the outer lid and lifts `lip`.
+- Ink round dark hair must be darker than the hair, or a close-up shows a red edge round every lock.
+- A pencil lies between thumb and first finger: the thumb is drawn over it, close behind the fingertip. The hand called `pen` is only right with a
+  `Pen` in it; use `grip` for a hand that drops something.
+- Something in front of the lens at counter height is out of frame in a close shot. Look at the still, then raise it.

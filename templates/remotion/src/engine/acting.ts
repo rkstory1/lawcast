@@ -3,19 +3,24 @@
 import { E, P, clamp, frac, kfPose, lerp, noise, rnd } from './core';
 import { PARTS } from './time';
 
-export const EMO: Record<string, P> = {
+const FACES: Record<string, P> = {
   neutral: { smile: 0.1, browUp: 0, browIn: 0, lids: 0.14, wide: 1, open: 0, round: 0 },
   warm: { smile: 0.5, browUp: 2, browIn: 0, lids: 0.18, wide: 1, blush: 0.5 },
   happy: { smile: 0.95, browUp: 5, browIn: 0, lids: 0.1, wide: 1.02, open: 0.35, blush: 0.6 },
   sly: { smile: 0.5, browUp: 2, browIn: -4, lids: 0.38, wide: 0.96 },
   proud: { smile: 0.6, browUp: 4, browIn: -1, lids: 0.3, wide: 1 },
   stern: { smile: -0.4, browUp: -2, browIn: -8, lids: 0.2, wide: 1 },
-  worried: { smile: -0.42, browUp: 4, browIn: 8, lids: 0.06, wide: 1.1 },
-  sad: { smile: -0.5, browUp: 1, browIn: 9, lids: 0.34, wide: 1 },
+  worried: { smile: -0.45, browUp: 3, browIn: 10, lids: 0.2, wide: 1.06, lip: 0.35 },
+  sad: { smile: -0.55, browUp: 0, browIn: 11, lids: 0.4, wide: 1, eyeY: 0.35, lip: 0.75, blush: 0.2 },
+  doubtful: { smile: -0.22, browUp: 1, browIn: 4, browSk: 5, lids: 0.3, wide: 1, lip: 0.4, skew: 0.7 },
+  thinking: { smile: 0.02, browUp: 1, browIn: -2, browSk: 3, lids: 0.28, wide: 1, lip: 0.3, skew: -0.4 },
   shocked: { smile: -0.15, browUp: 12, browIn: 4, lids: 0, wide: 1.3, pupil: 0.72, open: 0.5, round: 0.6 },
   curious: { smile: 0.22, browUp: 6, browIn: 1, lids: 0.06, wide: 1.08 },
   bored: { smile: -0.12, browUp: 1, browIn: 0, lids: 0.45, wide: 0.96 },
 };
+/** every face starts from the same rest values, so one face never leaks into the next. lip = lower lip pushed up (0..1),
+    browSk = one brow higher than the other, skew = one corner of the mouth higher */
+export const EMO = Object.fromEntries(Object.entries(FACES).map(([k, v]) => [k, { lip: 0, browSk: 0, skew: 0, ...v }])) as Record<string, P>;
 
 const WORDS = PARTS.flatMap((p) => p.words);
 /** mouth that speaks the narrator's words: use it for a character whose line is being told */
@@ -43,14 +48,15 @@ export const sit = (dir = 1, h = 160, yaw = 52): P => ({ hipY: 318 - h, body: ya
 
 // Gestures: named arm positions.
 export const G: Record<string, P> = {
-  rest: { lhx: -86, lhy: -262, rhx: 86, rhy: -262 }, clasp: { lhx: -12, lhy: -338, rhx: 14, rhy: -332 }, hips: { lhx: -66, lhy: -330, rhx: 66, rhy: -330 },
+  rest: { lhx: -86, lhy: -262, rhx: 86, rhy: -262 }, clasp: { lhx: -12, lhy: -338, rhx: 14, rhy: -332 }, hips: { lhx: -72, lhy: -344, rhx: 72, rhy: -344, lw: -38, rw: 38 },
   chin: { rhx: 26, rhy: -512 }, chest: { rhx: 10, rhy: -430 }, open: { lhx: -140, lhy: -400, rhx: 140, rhy: -400 }, shrug: { lhx: -140, lhy: -410, rhx: 140, rhy: -410, shrug: 1.4 },
-  pointR: { rhx: 196, rhy: -455 }, pointL: { lhx: -196, lhy: -455 }, up: { rhx: 96, rhy: -640 }, head: { rhx: 62, rhy: -640 }, fold: { lhx: 34, lhy: -404, rhx: -34, rhy: -396 }, call: { lhx: -46, lhy: -548, rhx: 46, rhy: -548 },
+  pointR: { rhx: 196, rhy: -455 }, pointL: { lhx: -196, lhy: -455 }, up: { rhx: 96, rhy: -640 }, head: { rhx: 62, rhy: -640 }, fold: { lhx: 6, lhy: -392, rhx: -8, rhy: -404 }, call: { lhx: -46, lhy: -548, rhx: 46, rhy: -548 },
 };
-/** a body that talks: the hands beat in turn, the weight moves from foot to foot, the shoulders and the head follow */
+/** a body that talks: the hands beat in turn, the weight moves from foot to foot, the shoulders and the head follow.
+    A hand planted on the hip (G.hips, lw / rw set) stays there. */
 export const beats = (f: number, base: P, seed = 1, amp = 1): P => {
   const o: P = { ...base }, b = (q: number) => Math.pow(Math.max(0, Math.sin(f / 6.4 + seed * 2 + q)), 1.6), L = b(0), R = b(2.4), add = (k: string, v: number) => { o[k] = (o[k] ?? 0) + v * amp; };
-  for (const [k, a, u] of [['lhx', -16, L], ['lhy', -54, L], ['rhx', 18, R], ['rhy', -58, R]] as [string, number, number][]) if (o[k] !== undefined) o[k] += (u * a + noise(f / 20, seed + a) * 10) * amp;
+  for (const [k, a, u] of [['lhx', -16, L], ['lhy', -54, L], ['rhx', 18, R], ['rhy', -58, R]] as [string, number, number][]) if (o[k] !== undefined && !base[k[0] + 'w']) o[k] += (u * a + noise(f / 20, seed + a) * 10) * amp;
   add('hipX', noise(f / 26, seed + 5) * 9); add('lean', (R - L) * 2.2 + noise(f / 18, seed + 6) * 1.8); add('body', noise(f / 22, seed + 7) * 9); add('yaw', noise(f / 16, seed + 8) * 9);
   add('tilt', (L - R) * 3); add('headY', -(L + R) * 2.6); add('browUp', (L + R) * 3.2); add('pitch', R * 0.1);
   return o;

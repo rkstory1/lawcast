@@ -36,8 +36,8 @@ export const At: React.FC<{ x?: number; y?: number; z?: number; s?: number; blur
   return <g transform={`translate(${px.toFixed(2)},${py.toFixed(2)}) scale(${(k * s).toFixed(5)})`} opacity={o} style={blur ? { filter: `blur(${blur}px)` } : undefined}><ScaleCtx.Provider value={k * s}>{children}</ScaleCtx.Provider></g>;
 };
 /** a sheet of coloured air between two depths: distance, dust, night */
-export const Air: React.FC<{ color: string; o?: number; mode?: string }> = ({ color, o = 0.2, mode = 'normal' }) => { const { W, H } = useStage(); return <rect width={W} height={H} fill={color} opacity={o} style={{ mixBlendMode: mode as any }} />; };
+export const Air: React.FC<{ color: string; o?: number; mode?: string }> = ({ color, o = 0.2, mode = 'normal' }) => { const { W, H } = useStage(); return <rect className="pt" width={W} height={H} fill={color} opacity={o} style={{ mixBlendMode: mode as any }} />; };
 export const Glow: React.FC<{ x: number; y: number; z?: number; r: number; color?: string; o?: number; mode?: string; ry?: number }> = ({ x, y, z, r, ry, color = '#FFC768', o = 0.6, mode = 'screen' }) => {
   const id = 'g' + useId().replace(/[^a-zA-Z0-9]/g, ''), c = useStage(), q = z === undefined ? [x, y, 1] : project(c, x, y, z);
-  return <g style={{ mixBlendMode: mode as any }}><defs><radialGradient id={id}><stop offset="0" stopColor={color} /><stop offset="0.4" stopColor={color} stopOpacity="0.45" /><stop offset="1" stopColor={color} stopOpacity="0" /></radialGradient></defs><ellipse cx={q[0]} cy={q[1]} rx={r * q[2]} ry={(ry ?? r) * q[2]} fill={`url(#${id})`} opacity={o} /></g>;
+  return <g className="gl" style={{ mixBlendMode: mode as any }}><defs><radialGradient id={id}><stop offset="0" stopColor={color} /><stop offset="0.4" stopColor={color} stopOpacity="0.45" /><stop offset="1" stopColor={color} stopOpacity="0" /></radialGradient></defs><ellipse cx={q[0]} cy={q[1]} rx={r * q[2]} ry={(ry ?? r) * q[2]} fill={`url(#${id})`} opacity={o} /></g>;
 };

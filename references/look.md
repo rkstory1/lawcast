@@ -5,6 +5,10 @@ Judge colour first, then faces, then hands, then the set. Put a full-size frame 
 - **Colour.** Ochre, rust, mustard and cream in the light; teal and dark brown in the shade (`palette.ts`). One warm light
   source per shot (`LIGHTS` in frame.tsx: day, shade, stall, dusk, dawn, night). One strong accent per frame.
   If everything is orange, nothing is warm: keep a teal wall, shawl or door in the picture.
+- **Cool shade, clean skin.** Shadows go to plum and blue grey, never brown. A thin sheet of pale air lies behind the main
+  people, so they stand out from the wall. Outdoor walls are warm, so give indoor walls sage, teal or grey blue.
+- **Real close-ups.** Two or three times in a film let one face fill the picture: camera about 145 units from the face,
+  `detail={1.6}`, `soft={6}` on the set, and a slow change of feeling (worried to sad, thinking to sly).
 - **Line.** Fine dark brown ink, never black, width that swells and thins. `Sh`, `Ln` and `R` in draw.tsx do it. Lines get
   thinner with distance by themselves. A prop made big for a close-up goes in `Big`, or its lines turn fat.
 - **Texture.** `paint.py` makes the brush and paper pictures in `remotion/public/`. Walls get stains, cracks, bare brick.

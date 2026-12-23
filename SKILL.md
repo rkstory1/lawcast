@@ -29,7 +29,7 @@ video. Commands run inside the video folder unless they say `remotion/`. `./py` 
    Python 3.9 to 3.13 with numpy and faster-whisper (finds the time of every spoken word on this computer). Ask "Shall
    I install these?", wait, then `bash SKILL/scripts/setup.sh install`. On a Mac without Homebrew the script prints the
    official command; it needs the user's password, so they run it themselves. Windows: use WSL.
-3. `bash SKILL/scripts/setup.sh demo` makes contact sheets of the demo film ("Conceal your intentions", 43 shots,
+3. `bash SKILL/scripts/setup.sh demo` makes contact sheets of the demo film ("Conceal your intentions", 44 shots,
    estimated timing). Show them: this is the style.
 4. Ask for the channel handle and save `$LAWCAST_HOME/channel.json`:
    `{"handle": "@name", "yellow": "#F5C542", "wpm": 160, "voice": {"voice_id": "..."}}`. New videos start with it.

@@ -7,10 +7,12 @@ import { Crack, Hatch, L3, Lines, Ln, Q3, R, Sh, Stains, Wire, Worn, dark, lite,
 import { Awning, Balcony, Bench, Birds, Box, Can, Crate, Glass, Jar, Kettle, Lamp, Leaves, Paper, Pipe, Plant, Pole, Pot, Shutter, Stove, Tree, Window } from './props';
 import { TITLE } from './fonts';
 import { C, INK } from './palette';
-import { At, Glow, useStage } from './stage';
+import { Air, At, Glow, useStage } from './stage';
 
+/** a thin sheet of light air behind the people lifts them off the set */
+const AIR = { day: '#F3EEDF', dawn: '#FCEEDD', dusk: '#8F86A6', night: '#2E4766' } as const;
 export type SetProps = { frame: number; children?: React.ReactNode; inside?: React.ReactNode; mood?: 'day' | 'dawn' | 'dusk' | 'night' };
-const SKY = { day: ['#E6B765', '#F4DDA4'], dawn: ['#D98F58', '#F9DDA0'], dusk: ['#8C5A4C', '#E39B52'], night: ['#16303C', '#35565C'] } as const;
+const SKY = { day: ['#9CC0BC', '#F6E7C4'], dawn: ['#E8A987', '#FCE9C6'], dusk: ['#5F5876', '#E7A56A'], night: ['#16303C', '#35565C'] } as const;
 export const Sky: React.FC<{ mood?: keyof typeof SKY; y?: number }> = ({ mood = 'day', y = 0.6 }) => { const { W, H } = useStage(), c = SKY[mood], id = 'sk' + mood; return <><defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c[0]} /><stop offset={y} stopColor={c[1]} /></linearGradient></defs><rect width={W} height={H} fill={`url(#${id})`} /></>; };
 
 /** a board with things on it; the same seed is always the same shelf */
@@ -26,7 +28,7 @@ export const Shelf: React.FC<{ x: number; y: number; w: number; seed?: number; c
 export const Sign: React.FC<{ x: number; y: number; w: number; h: number; c?: string; ink?: string; text: string; sub?: string; size?: number; on?: number }> = ({ x, y, w, h, c = C.rust, ink = '#F6E3B4', text, sub, size = 74, on = 0 }) => <g>
   <Sh w={0} p={[[x + 6, y + h], [x + w + 8, y + h], [x + w + 8, y + h + 14], [x + 10, y + h + 14]]} c={INK} o={0.35} /><R x={x} y={y} w={w} h={h} c={dark(C.wood, 0.2)} /><R x={x + 9} y={y + 9} w={w - 18} h={h - 18} c={mix(c, '#FFC25A', on * 0.12)} lw={0.6} />
   <Hatch x={x + 14} y={y + 12} w={w - 40} h={13} o={0.18} gap={16} />
-  <text x={x + w / 2 + 3} y={y + h / 2 + size * (sub ? 0.2 : 0.35) + 3} textAnchor="middle" fontFamily={TITLE} fontSize={size} fill={dark(c, 0.6)}>{text}</text>
+  <text className="sh" x={x + w / 2 + 3} y={y + h / 2 + size * (sub ? 0.2 : 0.35) + 3} textAnchor="middle" fontFamily={TITLE} fontSize={size} fill={dark(c, 0.6)}>{text}</text>
   <text x={x + w / 2} y={y + h / 2 + size * (sub ? 0.2 : 0.35)} textAnchor="middle" fontFamily={TITLE} fontSize={size} fill={ink}>{text}</text>
   {sub && <text x={x + w / 2} y={y + h - 20} textAnchor="middle" fontFamily={TITLE} fontSize={size * 0.36} fill={mix(ink, c, 0.15)} letterSpacing={3}>{sub}</text>}</g>;
 
@@ -51,22 +53,22 @@ export const House: React.FC<{ x: number; w: number; h?: number; c: string; fram
   {balcony !== undefined && <Balcony x={x + w * balcony} y={-890} w={Math.min(380, w * 0.55)} frame={frame} cloth={cloth} plants={!cloth} />}</g>;
 
 /** far roofs and the tree at the end of the lane, already lost in the haze */
-const Far: React.FC<{ frame: number; mood: string; x?: number }> = ({ frame, mood, x = 0 }) => { const hz = mood === 'night' ? '#2C4A52' : mood === 'dusk' ? '#C98452' : '#E2B56E', t = (c: string, k: number) => mix(c, hz, k); return <g>
+const Far: React.FC<{ frame: number; mood: string; x?: number }> = ({ frame, mood, x = 0 }) => { const hz = mood === 'night' ? '#2C4A52' : mood === 'dusk' ? '#B98A7C' : '#DCCDAA', t = (c: string, k: number) => mix(c, hz, k); return <g>
   {[[5200, 0.8, 300, 9], [3600, 0.6, 340, 8]].map(([z, k, w, n], r) => <At key={r} x={x} z={z}>{Array.from({ length: n }, (_, i) => { const ww = w * 1.5 + rnd(i + r * 9) * 260, q = (i - n / 2) * w * 1.72, h = 1150 + rnd(i * 3 + r) * 900, c = t(['#4F8078', '#C46A3C', '#C98F45', '#8A6A4A'][Math.floor(rnd(i * 2 + r * 5) * 4)], k); return <g key={i}><R x={q} y={-h} w={ww} h={h} c={c} lw={0.6} /><R x={q - 20} y={-h - 26} w={ww + 40} h={34} c={dark(c, 0.14)} lw={0.6} />{i % 2 ? <R x={q + ww * 0.5} y={-h - 150} w={130} h={126} c={dark(c, 0.1)} lw={0.6} /> : <Ln p={[[q + ww * 0.3, -h - 20], [q + ww * 0.3, -h - 210]]} w={0.8} o={0.4} />}
     {Array.from({ length: 8 }, (_, m) => <R key={m} x={q + 60 + (m % 2) * ww * 0.45} y={-h + 110 + Math.floor(m / 2) * 270} w={120} h={160} c={m % 3 ? dark(c, 0.26) : lite(c, 0.5)} lw={0.5} />)}</g>; })}</At>)}</g>; };
 
 /** STREET: tea stall on the left (x -860..-100), the corner shop on the right (x 40..760), a lane beyond it. Walls at z = 420. */
-export const Street: React.FC<SetProps & { stall?: string; shutter?: number; sign?: string; poster?: boolean; stallOpen?: boolean; shopLit?: number; inShop?: React.ReactNode; front?: boolean }> = ({ stall = 'Banyan Tea Stall', frame, mood = 'day', children, inside, inShop, shutter = 0, sign, poster = true, stallOpen = true, shopLit = 0, front = true }) => {
+export const Street: React.FC<SetProps & { soft?: number; stall?: string; shutter?: number; sign?: string; poster?: boolean; stallOpen?: boolean; shopLit?: number; inShop?: React.ReactNode; front?: boolean }> = ({ stall = 'Banyan Tea Stall', frame, mood = 'day', children, inside, inShop, shutter = 0, sign, soft = 0, poster = true, stallOpen = true, shopLit = 0, front = true }) => {
   const lit = mood === 'night' || mood === 'dusk', Z = 420, swing = Math.sin(frame / 24) * 2.2;
   return <g>
-    <Sky mood={mood} /><Far frame={frame} mood={mood} x={1400} />
+    <g style={soft ? { filter: `blur(${soft}px)` } : undefined}><Sky mood={mood} /><Far frame={frame} mood={mood} x={1400} />
     <At x={1750} z={1500} s={1.15}><Tree frame={frame} c={mood === 'dawn' ? '#8A8038' : '#77783A'} /></At>
     <Birds frame={frame} x={620} y={170} s={0.7} sp={1.4} n={4} />
-    <Ground c={mood === 'dusk' ? '#A8744A' : '#C49358'} />
+    <Ground c={mood === 'dusk' ? '#94766A' : '#C2A680'} />
     {/* the lane on the right */}
     <Q3 p={[[860, 0, Z], [860, -1560, Z], [860, -1560, 1900], [860, 0, 1900]]} c={dark('#C98F45', 0.38)} /><L3 l={[[[860, -430, Z], [860, -430, 1900]], [[860, -700, Z], [860, -700, 1900]]]} o={0.5} />
     {[640, 1050, 1450].map((z) => <Q3 key={z} p={[[859, -520, z], [859, -760, z], [859, -760, z + 170], [859, -520, z + 170]]} c={'#4A3430'} />)}
-    <At z={1100}><House x={1500} w={900} c={mix('#4F8078', '#E2B56E', 0.25)} frame={frame} seed={3} wins={[0.2, 0.7]} balcony={0.2} cloth /></At>
+    <At z={1100}><House x={1500} w={900} c={mix('#4F8078', '#DCCDAA', 0.25)} frame={frame} seed={3} wins={[0.2, 0.7]} balcony={0.2} cloth /></At>
     <At z={Z}><House x={-1980} w={940} c="#4F8078" frame={frame} seed={7} wins={[0.3, 0.72]} balcony={0.72} cloth lit={lit} />
       <House x={-1040} w={1000} c="#C2683C" frame={frame} seed={4} wins={[0.24, 0.62]} balcony={0.24} lit={lit} /><House x={-40} w={900} c="#CB9348" frame={frame} seed={9} wins={[0.28, 0.72]} balcony={0.72} cloth lit={lit} />
       <Pipe x={-52} y={0} h={1540} />
@@ -89,6 +91,8 @@ export const Street: React.FC<SetProps & { stall?: string; shutter?: number; sig
     {/* clutter along the wall */}
     <At z={Z - 60}><Plant x={-20} y={0} s={1.15} frame={frame} seed={5} /><Crate x={842} y={0} bottles /><Paper x={-88} y={-420} w={64} h={84} r={3} /><Paper x={-1010} y={-470} w={92} h={120} r={-3} head="NOTICE" /></At>
     <At z={Z - 130}><Bench x={-560} w={330} /></At>
+    </g>
+    <Air color={AIR[mood]} o={inShop ? 0.05 : 0.13} />
     {children}
     <Leaves frame={frame} />
     {front && <><At x={1080} z={60}><Pole /></At><At z={60}><Wire a={[1090, -1100]} b={[-300, -1010]} sag={90} swing={noise(frame / 50, 2) * 8} /><Wire a={[1090, -1180]} b={[-1500, -1120]} sag={130} swing={noise(frame / 44, 5) * 8} /><Wire a={[1090, -1060]} b={[300, -860]} sag={60} /></At></>}
@@ -114,10 +118,10 @@ const Side: React.FC<{ x: number; z0: number; z1: number; h: number; c: string; 
         <L3 w={1.3} o={0.9} l={[...Array.from({ length: 9 }, (_, k) => [q(it.z + (k * w) / 8, y, 110), q(it.z + (k * w) / 8, y - 98, 110)] as any), [q(it.z, y - 98, 110), q(it.z + w, y - 98, 110)], [q(it.z, y - 98), q(it.z, y - 98, 110)], ...[0.3, 0.65].map((u) => [q(it.z, y, 110 * u), q(it.z, y - 98, 110 * u)] as any)]} /></g>; })}</g>;
 };
 /** ALLEY: a lane that runs away from us between two rows of houses, a banyan at its end */
-export const Alley: React.FC<SetProps & { front?: boolean }> = ({ frame, mood = 'day', children, front = true }) => <g>
-  <Sky mood={mood} /><Far frame={frame} mood={mood} /><Birds frame={frame} x={300} y={150} s={0.6} sp={1.2} n={4} />
-  <Ground seed={4} c={mood === 'dusk' ? '#A8744A' : '#C08C52'} />
-  <At x={-560} z={2500} s={1}><House x={-380} w={900} c={mix('#C46A3C', '#E2B56E', 0.35)} frame={frame} seed={6} wins={[0.3, 0.7]} balcony={0.5} cloth />
+export const Alley: React.FC<SetProps & { soft?: number; front?: boolean }> = ({ frame, mood = 'day', children, soft = 0, front = true }) => <g>
+  <g style={soft ? { filter: `blur(${soft}px)` } : undefined}><Sky mood={mood} /><Far frame={frame} mood={mood} /><Birds frame={frame} x={300} y={150} s={0.6} sp={1.2} n={4} />
+  <Ground seed={4} c={mood === 'dusk' ? '#94766A' : '#BEA27E'} />
+  <At x={-560} z={2500} s={1}><House x={-380} w={900} c={mix('#C46A3C', '#DCCDAA', 0.35)} frame={frame} seed={6} wins={[0.3, 0.7]} balcony={0.5} cloth />
     {/* the end of the lane is lived in: small shops, doors, papers, a brick patch */}
     <Worn x={-250} y={-560} rx={96} ry={120} seed={12} wall="#CB7C48" /><Worn x={440} y={-640} rx={70} ry={110} seed={15} wall="#CB7C48" />
     {[[-330, 230, C.tealD, C.mustard], [-50, 250, '#6E3E2A', C.teal], [250, 240, C.greenD ?? '#4E5A34', C.rust]].map(([x, w, c, aw], i) => <g key={i}><R x={x as number} y={-330} w={w as number} h={330} c={dark(c as string, 0.35)} /><Shelf x={(x as number) + 14} y={-190} w={(w as number) - 28} seed={i + 3} /><R x={x as number} y={-96} w={w as number} h={96} c={mix(c as string, '#C48A50', 0.4)} /><Awning x={(x as number) + (w as number) / 2} y={-350} w={(w as number) + 40} d={80} c1={aw as string} n={7} frame={frame} /></g>)}
@@ -131,38 +135,60 @@ export const Alley: React.FC<SetProps & { front?: boolean }> = ({ frame, mood = 
   <Side x={-680} z0={-500} z1={700} h={1420} c="#C46239" frame={frame} seed={5} items={[{ t: 'win', z: 180, y: -690, w: 210, h: 250 }, { t: 'worn', z: 60, y: -190 }, { t: 'door', z: 430, h: 430, c: C.tealD }]} />
   <At x={-590} z={620}><Pipe h={1380} /></At><At x={610} z={420}><Crate bottles /><Plant x={-110} frame={frame} seed={4} /></At><At x={-590} z={330}><Plant s={1.2} frame={frame} seed={8} pot={C.teal} /><Crate x={100} y={0} w={110} h={80} /></At>
   <At z={900}><Wire a={[-640, -960]} b={[700, -900]} sag={70} swing={noise(frame / 40, 3) * 8} /><Wire a={[-640, -1040]} b={[700, -820]} sag={90} />{[C.rust, C.cream, C.mustard, C.teal, C.cream].map((c, i) => { const x = -420 + i * 180, u = (x + 640) / 1340, y = lerp(-960, -900, u) + 70 * 4 * u * (1 - u), s = noise(frame / 26 + i, 2) * 8; return <Sh key={i} p={[[x - 44, y], [x + 44, y], [x + 40 + s, y + 116], [x - 40 + s, y + 112]]} c={c} />; })}</At>
+  </g>
+  <Air color={AIR[mood]} o={0.13} />
   {children}
   <Leaves frame={frame} seed={3} />
   {front && <At z={-60}><Wire a={[-760, -940]} b={[760, -1000]} sag={80} swing={noise(frame / 46, 7) * 8} /><Wire a={[-760, -900]} b={[760, -1060]} sag={100} /></At>}
 </g>;
 
-/** STALL: inside the tea stall. Counter at z = 0; mid = people behind it (stand them at z 150), children = in front (z -190) */
-export const Stall: React.FC<SetProps & { counter?: boolean; lid?: number }> = ({ frame, inside, children, counter = true, lid }) => { const sw = Math.sin(frame / 22) * 3; return <g>
-  <At z={430}><R x={-1300} y={-1300} w={2600} h={1300} c="#C78A45" seed={3} /><Stains x={-1000} y={-1100} w={2000} h={800} c="#C78A45" seed={6} n={18} /><R x={-1300} y={-330} w={2600} h={330} c="#4B7A72" seed={5} /><Worn x={-560} y={-420} rx={90} ry={60} seed={2} wall="#C78A45" /><Worn x={620} y={-880} rx={110} ry={80} seed={7} wall="#C78A45" /><Crack x={180} y={-1050} h={220} seed={3} /><Hatch x={-1000} y={-326} w={2000} h={20} o={0.25} gap={14} />
-    <Shelf x={-520} y={-560} w={560} seed={21} /><Shelf x={-520} y={-712} w={560} seed={29} /><Shelf x={330} y={-600} w={470} seed={35} />
-    <R x={84} y={-800} w={212} h={270} c="#37514C" /><text x={190} y={-748} textAnchor="middle" fontFamily={TITLE} fontSize={44} fill="#F2E2BA">Tea</text><Lines c="#F2E2BA" o={0.7} w={0.9} l={[0, 1, 2, 3, 4].map((i) => [[108, -712 + i * 34], [108 + 70 + rnd(i) * 50, -712 + i * 34]] as [V, V])} /><Lines c="#F2C25A" o={0.8} w={0.9} l={[0, 1, 2, 3, 4].map((i) => [[244, -712 + i * 34], [276, -712 + i * 34]] as [V, V])} />
-    <Window x={600} y={-650 - 60} w={190} h={210} lit open curtain={C.rust} /><Window x={-740} y={-560} w={170} h={230} lit bars />
-    <Paper x={-640} y={-860} w={84} h={110} head="DEC" r={-2} /><Paper x={330} y={-860} w={70} h={92} r={3} /><Wire a={[-900, -960]} b={[900, -930]} sag={34} /></At>
-  <Q3 p={[[-900, 0, 430], [-900, -1300, 430], [-900, -1300, -400], [-900, 0, -400]]} c={dark('#C46239', 0.2)} /><Q3 p={[[900, 0, 430], [900, -1300, 430], [900, -1300, -400], [900, 0, -400]]} c={dark('#C78A45', 0.4)} />
-  <Q3 p={[[-1200, 0, 430], [1200, 0, 430], [1200, 0, -700], [-1200, 0, -700]]} c="#8E6242" />
-  <At z={390}><Can x={420} y={0} /><Can x={500} y={0} s={0.85} /><Crate x={-420} y={0} w={170} /></At>
-  <Glow x={0} y={-800} z={200} r={520} o={0.3} />
+/** STALL: inside the tea stall. Counter at z = 0; inside = people behind it (stand them at z 150), children = in front (z -190).
+    corner = which part of the stall we look at, so a stall seen many times never looks like one room with one camera:
+      shelves (wide wall of jars), window (street light, water filter), door (bead curtain, gas bottle), menu (the board, cups on hooks)
+    soft = blur of the wall for close-ups. The four corners share one wall colour and one counter: it is still the same stall. */
+export type Corner = 'shelves' | 'window' | 'door' | 'menu';
+const WALL = '#A3B3A2', DADO = '#A9604A';
+export const Stall: React.FC<SetProps & { counter?: boolean; lid?: number; corner?: Corner; soft?: number; things?: boolean }> = ({ frame, inside, children, counter = true, lid, corner = 'shelves', soft = 0, things = true }) => { const sw = Math.sin(frame / 22) * 3; return <g>
+  <g style={soft ? { filter: `blur(${soft}px)` } : undefined}><At z={430}><R x={-1300} y={-1300} w={2600} h={1300} c={WALL} seed={3} /><Stains x={-1000} y={-1100} w={2000} h={800} c={WALL} seed={6} n={18} /><R x={-1300} y={-330} w={2600} h={330} c={DADO} seed={5} /><Hatch x={-1000} y={-326} w={2000} h={20} o={0.25} gap={14} />
+    {corner === 'shelves' && <g><Worn x={-660} y={-420} rx={90} ry={60} seed={2} wall={WALL} /><Shelf x={-520} y={-560} w={560} seed={21} /><Shelf x={-520} y={-712} w={560} seed={29} /><Shelf x={330} y={-600} w={470} seed={35} /><Menu x={84} y={-800} w={212} h={270} /><Window x={600} y={-710} w={190} h={210} lit glass="#F6E8C6" open curtain={C.rust} /><Paper x={-640} y={-860} w={84} h={110} head="DEC" r={-2} /></g>}
+    {corner === 'window' && <g><Window x={-170} y={-520} w={300} h={330} lit glass="#F6E8C6" open curtain={C.rust} /><Worn x={330} y={-880} rx={110} ry={70} seed={7} wall={WALL} /><Shelf x={210} y={-590} w={420} seed={44} /><Paper x={-420} y={-690} w={92} h={120} head="DEC" r={-2} /><Paper x={-306} y={-650} w={62} h={80} r={4} />
+      <g transform="translate(-560,-330)"><Sh round p={[[-60, 0], [-64, -150], [-40, -190], [40, -190], [64, -150], [60, 0]]} c="#8FB3B8" /><R x={-66} y={-96} w={132} h={12} c={C.steel} /><Ln p={[[0, -40], [0, -16]]} w={5} c={C.steel} o={1} a={1} b={1} /></g></g>}
+    {corner === 'door' && <g><R x={-190} y={-800} w={330} h={800} c={C.woodD} /><R x={-164} y={-774} w={278} h={774} c="#3B3A4A" />{Array.from({ length: 13 }, (_, i) => { const x = -152 + i * 21, s = noise(frame / 30 + i * 0.4, 3) * 9; return <g key={i}><Ln p={[[x, -772], [x + s * 0.4, -480], [x + s, -210]]} w={0.7} />{Array.from({ length: 13 }, (_, k) => <circle key={k} cx={x + s * (k / 13)} cy={-752 + k * 42} r={7} fill={[C.mustard, C.rust, C.tealL][(i + k) % 3]} />)}</g>; })}
+      <Shelf x={210} y={-640} w={430} seed={52} /><Paper x={-360} y={-760} w={110} h={140} head="RATES" r={-2} /><Worn x={-480} y={-470} rx={100} ry={66} seed={4} wall={WALL} /><Ln p={[[-700, -700], [-390, -696]]} w={2} o={0.9} a={1} b={1} />{[0, 1, 2].map((i) => <Sh key={i} p={[[-690 + i * 84, -698], [-630 + i * 84, -698], [-634 + i * 84 + noise(frame / 24 + i, 5) * 6, -590], [-688 + i * 84 + noise(frame / 24 + i, 5) * 6, -596]]} c={[C.cream, C.tealL, '#D9A9A0'][i]} />)}</g>}
+    {corner === 'menu' && <g><Menu x={-250} y={-860} w={400} h={330} wide /><Shelf x={240} y={-560} w={430} seed={61} /><Shelf x={-760} y={-600} w={420} seed={67} /><Ln p={[[230, -740], [690, -736]]} w={2.6} o={0.9} a={1} b={1} />{Array.from({ length: 7 }, (_, i) => { const x = 262 + i * 62, s = noise(frame / 26 + i, 8) * 3; return <g key={i} transform={`translate(${x},-738) rotate(${s})`}><Ln p={[[0, 0], [6, 10], [0, 18]]} w={1.4} /><Sh p={[[-18, 18], [18, 18], [13, 58], [-13, 58]]} c={[C.cream, C.rust, C.tealL][i % 3]} /></g>; })}<Crack x={-330} y={-1050} h={220} seed={3} /></g>}
+    <Wire a={[-900, -960]} b={[900, -930]} sag={34} /></At>
+  <Q3 p={[[-900, 0, 430], [-900, -1300, 430], [-900, -1300, -400], [-900, 0, -400]]} c={dark(WALL, 0.14)} /><Q3 p={[[900, 0, 430], [900, -1300, 430], [900, -1300, -400], [900, 0, -400]]} c={dark(WALL, 0.32)} />
+  <Q3 p={[[-1200, 0, 430], [1200, 0, 430], [1200, 0, -700], [-1200, 0, -700]]} c="#8E6E5A" />
+  <At z={390}><Can x={420} y={0} /><Can x={500} y={0} s={0.85} /><Crate x={-420} y={0} w={170} /></At></g>
+  <Glow x={0} y={-800} z={200} r={520} o={0.2} />
   {inside}
-  {counter && <><Q3 p={[[-1000, -238, 90], [1000, -238, 90], [1000, -238, -30], [-1000, -238, -30]]} c="#B77A48" /><At z={-30}><R x={-1000} y={-238} w={2000} h={26} c="#9A633A" /><R x={-1000} y={-212} w={2000} h={212} c="#7A4A2E" />{Array.from({ length: 14 }, (_, i) => <R key={i} x={-980 + i * 142} y={-196} w={126} h={186} c={i % 2 ? '#8F5A33' : '#86522E'} lw={0.6} />)}</At>
-    <At z={30}><g transform="translate(-300,-238)"><Stove frame={frame} /><Pot y={-34} w={130} h={74} frame={frame} steam lid={lid} /></g><Kettle x={-500} y={-238} frame={frame} steam c="#A7A392" />{[330, 372, 414].map((q, i) => <Jar key={q} x={q + i * 14} y={-238} h={76} w={52} c={['#D8B27C', '#B5682E', '#C98F45'][i]} seed={i + 2} />)}{[210, 246, 228].map((q, i) => <Glass key={i} x={q} y={-238 + (i > 1 ? 12 : 0)} />)}</At></>}
-  <At z={60}><Lamp x={-60} y={-1010} len={190} swing={sw} /><Lamp x={520} y={-1010} len={160} swing={-sw} c={C.rust} /></At><Glow x={-60 - sw * 4} y={-770} z={60} r={260} o={0.6} /><Glow x={520 + sw * 3} y={-800} z={60} r={200} o={0.4} />
+  {counter && <><Q3 p={[[-1000, -238, 90], [1000, -238, 90], [1000, -238, -30], [-1000, -238, -30]]} c="#B98358" /><At z={-30}><R x={-1000} y={-238} w={2000} h={26} c="#9A633A" /><R x={-1000} y={-212} w={2000} h={212} c="#7A4A2E" />{Array.from({ length: 14 }, (_, i) => <R key={i} x={-980 + i * 142} y={-196} w={126} h={186} c={i % 2 ? '#8F5A33' : '#86522E'} lw={0.6} />)}</At>
+    {things && <At z={30}><g transform="translate(-300,-238)"><Stove frame={frame} /><Pot y={-34} w={130} h={74} frame={frame} steam lid={lid} /></g><Kettle x={-500} y={-238} frame={frame} steam c="#A7A9AC" />{[330, 372, 414].map((q, i) => <Jar key={q} x={q + i * 14} y={-238} h={76} w={52} c={['#D8B27C', '#B5682E', '#C98F45'][i]} seed={i + 2} />)}{[210, 246, 228].map((q, i) => <Glass key={i} x={q} y={-238 + (i > 1 ? 12 : 0)} />)}</At>}</>}
+  <At z={60}><Lamp x={-60} y={-1010} len={190} swing={sw} /><Lamp x={520} y={-1010} len={160} swing={-sw} c={C.rust} /></At><Glow x={-60 - sw * 4} y={-770} z={60} r={260} o={0.5} /><Glow x={520 + sw * 3} y={-800} z={60} r={200} o={0.32} />
   {children}
 </g>; };
+const Menu: React.FC<{ x: number; y: number; w: number; h: number; wide?: boolean }> = ({ x, y, w, h, wide }) => <g><R x={x - 8} y={y - 8} w={w + 16} h={h + 16} c={C.woodD} /><R x={x} y={y} w={w} h={h} c="#33474E" /><text x={x + w / 2} y={y + 54} textAnchor="middle" fontFamily={TITLE} fontSize={46} fill="#F2E7CF">{wide ? 'Today' : 'Tea'}</text><Lines c="#F2E7CF" o={0.7} w={0.9} l={Array.from({ length: 5 }, (_, i) => { const yy = y + h * 0.33 + (i * h) / 8; return [[x + 24, yy], [x + w * (0.42 + rnd(i) * 0.18), yy]] as [V, V]; })} /><Lines c="#F2C25A" o={0.85} w={0.9} l={Array.from({ length: 5 }, (_, i) => { const yy = y + h * 0.33 + (i * h) / 8; return [[x + w * 0.76, yy], [x + w * 0.91, yy]] as [V, V]; })} /></g>;
+
+/** something big and out of focus between us and the people: it gives a repeated place a new frame.
+    x, z place it (z about -120 to -200, nearer to the camera than the people); it stands on the counter unless it hangs */
+export const Fore: React.FC<{ kind: 'jars' | 'kettle' | 'cups' | 'glasses' | 'plant' | 'cloth'; x: number; z?: number; y?: number; s?: number; blur?: number; frame: number }> = ({ kind, x, z = -140, y = -238, s = 1, blur = 5, frame }) => <At x={x} y={y} z={z} s={s} blur={blur}>
+  {kind === 'jars' && [0, 1, 2].map((i) => <Jar key={i} x={i * 62 - 60} y={0} h={92 + (i % 2) * 22} w={56} c={['#B5682E', '#D8B27C', '#8C8248'][i]} seed={i + 6} lid={i % 2 ? '#A93A28' : '#4F8078'} />)}
+  {kind === 'kettle' && <Kettle x={0} y={0} s={1.3} frame={frame} steam c="#9FA6AE" />}
+  {kind === 'glasses' && [0, 1, 2, 3].map((i) => <Glass key={i} x={i * 40 - 60} y={(i % 2) * 8} s={1.1} fill={i % 2 ? 0.7 : 0.02} />)}
+  {kind === 'plant' && <Plant x={0} y={0} s={1.2} frame={frame} seed={6} />}
+  {kind === 'cups' && <g><Ln p={[[-260, 0], [260, 4]]} w={2.4} o={1} a={1} b={1} />{[0, 1, 2, 3, 4].map((i) => <g key={i} transform={`translate(${-190 + i * 92},2) rotate(${noise(frame / 26 + i, 8) * 4})`}><Ln p={[[0, 0], [7, 12], [0, 22]]} w={1.6} o={1} /><Sh p={[[-24, 22], [24, 22], [18, 76], [-18, 76]]} c={[C.cream, C.rust, C.tealL][i % 3]} /></g>)}</g>}
+  {kind === 'cloth' && <Sh round p={[[-90, 0], [90, -6], [80 + noise(frame / 26, 2) * 8, 210], [0, 236], [-84 + noise(frame / 26, 4) * 8, 204]]} c={C.rust} />}
+</At>;
 
 /** ROOM: Nila's room at night. Desk at z = 0; inside = the person behind the desk (z 110) */
-export const Room: React.FC<SetProps & { onDesk?: React.ReactNode }> = ({ frame, inside, children, onDesk }) => <g>
-  <At z={420}><R x={-1300} y={-1300} w={2600} h={1300} c="#A47C52" /><Stains x={-900} y={-1100} w={1800} h={900} c="#A47C52" seed={4} n={16} /><Worn x={-330} y={-880} rx={90} ry={56} seed={5} wall="#A47C52" /><Crack x={330} y={-1000} h={200} seed={6} />
+export const Room: React.FC<SetProps & { soft?: number; onDesk?: React.ReactNode }> = ({ frame, inside, children, onDesk, soft = 0 }) => <g>
+  <g style={soft ? { filter: `blur(${soft}px)` } : undefined}><At z={420}><R x={-1300} y={-1300} w={2600} h={1300} c="#8A93A0" /><Stains x={-900} y={-1100} w={1800} h={900} c="#8A93A0" seed={4} n={16} /><Worn x={-330} y={-880} rx={90} ry={56} seed={5} wall="#8A93A0" /><Crack x={330} y={-1000} h={200} seed={6} />
     <Window x={-330} y={-520} w={230} h={270} glass="#1F4450" frame={C.wood} curtain="#A9583A" /><circle cx={-280} cy={-730} r={26} fill="#F6E4B0" />{[[-420, -620], [-250, -640], [-390, -750]].map((q, i) => <circle key={i} cx={q[0]} cy={q[1]} r={2.6} fill="#F6E4B0" opacity={0.5 + 0.5 * Math.sin(frame / 12 + i * 2)} />)}<R x={-430} y={-590} w={86} h={68} c="#17323C" lw={0.4} /><R x={-300} y={-570} w={70} h={48} c="#17323C" lw={0.4} /><R x={-412} y={-572} w={16} h={20} c="#F0BE62" lw={0.3} />
     <Shelf x={120} y={-620} w={430} seed={44} /><Paper x={170} y={-850} w={100} h={120} head="PLAN" r={-2} /><Paper x={300} y={-840} w={84} h={96} r={3} /><Paper x={410} y={-860} w={76} h={104} r={-4} />
     <Ln p={[[590, -900], [640, -902], [700, -900]]} w={3} /><Sh round p={[[600, -896], [690, -896], [704, -640], [680, -560], [610, -566], [592, -640]]} c="#BC5930" /><Lines l={[[[626, -880], [620, -600]], [[660, -880], [668, -590]]]} /></At>
   <Q3 p={[[-1200, 0, 420], [1200, 0, 420], [1200, 0, -700], [-1200, 0, -700]]} c="#6A4A3A" />
   <At z={330}><R x={-900} y={-190} w={420} h={190} c="#7A4A2E" /><Sh round p={[[-920, -190], [-900, -240], [-520, -236], [-470, -190]]} c="#A9583A" /><Plant x={620} y={0} s={1.5} frame={frame} seed={7} /></At>
-  {inside}
+  </g>{inside}
   <Q3 p={[[-560, -262, 90], [560, -262, 90], [640, -262, -120], [-640, -262, -120]]} c="#A56A3E" /><L3 l={[[[-560, -262, 30], [560, -262, 30]], [[-600, -262, -40], [600, -262, -40]]]} o={0.35} />
   <At z={-120}><R x={-640} y={-262} w={1280} h={26} c="#8F5A33" /><R x={-600} y={-236} w={1200} h={236} c="#5E3620" /></At>
   <At z={10} y={-262}><g transform="translate(-330,0)"><R x={-34} y={-10} w={68} h={10} c={C.tealD} /><Ln p={[[0, -8], [-14, -110], [46, -176]]} w={3.2} o={1} a={1} b={1} /><Sh round p={[[20, -196], [62, -206], [112, -140], [60, -118], [26, -150]]} c={C.tealD} w={1.1} /></g></At><Glow x={-250} y={-420} z={10} r={330} o={0.75} color="#FFC45E" />
